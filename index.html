@@ -63,6 +63,42 @@
     .txicon{width:34px;height:34px}
     .form-actions .btn{flex:1 1 100%}
   }
+  /* Transactions page – phone layout (e.g. iPhone 16 at 393px) */
+  @media(max-width:680px){
+    input[type=date],input[type=month]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;min-height:44px;line-height:1.2;text-align:left}
+    input[type=date]::-webkit-date-and-time-value,input[type=month]::-webkit-date-and-time-value{text-align:left;margin:0}
+    .form-group{min-width:0}
+    .form-group select{text-overflow:ellipsis}
+    .tx-form-card .card-head,.tx-layout .form-card .card-head{flex-wrap:nowrap;align-items:flex-start}
+    .toolbar #typeFilter,.toolbar #txMonth{flex:1 1 calc(50% - 5px);min-width:0}
+    .toolbar #exportCsv{flex:1 1 100%}
+    .bank-balance-strip{scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+    .bank-balance-strip::-webkit-scrollbar{display:none}
+    .bank-balance-pill{scroll-snap-align:start;min-width:0;max-width:78vw}
+    .bank-balance-pill span,.bank-balance-pill small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .bank-balance-pill small{font-size:10px;color:var(--muted)}
+    /* Turn the transaction table into stacked cards */
+    .tx-layout .table-wrap{overflow:visible}
+    .tx-table,.tx-table tbody,.tx-table tr,.tx-table td{display:block;width:100%}
+    .tx-table{min-width:0}
+    .tx-table thead{display:none}
+    .tx-table td{border:0;padding:0;min-width:0}
+    .tx-table td:nth-child(2){min-width:0}
+    .tx-table tr.tx-date-group td{padding:10px 13px;border-bottom:1px solid var(--line)}
+    .tx-date-balances{gap:4px 12px}
+    .tx-date-balances span{white-space:normal}
+    .tx-table tbody tr:not(.tx-date-group){display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"desc amount" "cat type" "bank del";gap:8px 12px;align-items:start;padding:13px;border-bottom:1px solid #eef0ec}
+    .tx-table tbody tr:not(.tx-date-group):last-child{border-bottom:0}
+    .tx-table tbody tr:not(.tx-date-group) td:nth-child(1){display:none}
+    .tx-table tbody tr:not(.tx-date-group) td:nth-child(2){grid-area:desc;font-size:13px}
+    .tx-table tbody tr:not(.tx-date-group) td:nth-child(3){grid-area:cat}
+    .tx-table tbody tr:not(.tx-date-group) td:nth-child(4){grid-area:bank;overflow-wrap:anywhere}
+    .tx-table tbody tr:not(.tx-date-group) td:nth-child(5){grid-area:type;justify-self:end}
+    .tx-table tbody tr:not(.tx-date-group) td:nth-child(6){grid-area:amount;justify-self:end;font-weight:700;font-size:14px;white-space:nowrap;text-align:right}
+    .tx-table tbody tr:not(.tx-date-group) td:nth-child(7){grid-area:del;justify-self:end;align-self:end}
+    .tx-table td,.tx-table td:nth-child(2){width:auto}
+    .tx-table .tag{display:inline-block;white-space:nowrap}
+  }
   </style>
 </head>
 <body>
