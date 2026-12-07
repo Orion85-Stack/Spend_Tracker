@@ -22,6 +22,47 @@
     .report-date{display:flex;align-items:center;gap:8px}.report-toggle{display:flex;gap:3px;padding:4px;background:#e9eee7;border:1px solid #e0e7de;border-radius:11px}.report-toggle button{border:0;border-radius:8px;padding:8px 12px;background:transparent;color:#667168;font-size:11px;font-weight:600;white-space:nowrap}.report-toggle button.active{background:#fff;color:var(--green);box-shadow:0 2px 6px rgba(24,49,32,.1)}@media(max-width:680px){.report-date{justify-content:space-between}.report-toggle{width:100%}.report-toggle button{flex:1;padding:8px 6px;font-size:10px}}
   
   .bank-balance-strip{display:flex;gap:10px;overflow-x:auto;margin:0 0 16px;padding-bottom:2px}.bank-balance-pill{flex:0 0 auto;min-width:180px;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;display:grid;gap:5px}.bank-balance-pill span{font-size:10px;color:var(--muted)}.bank-balance-pill b{font:700 14px Manrope,sans-serif}
+  /* Responsive refinements */
+  html{-webkit-text-size-adjust:100%}
+  img,canvas,svg{max-width:100%}
+  h1{font-size:clamp(22px,2.2vw + 12px,28px)}
+  .topline,.page-head,.head-controls,.card-head,.form-actions,.top-actions,.fy-indicator{flex-wrap:wrap}
+  .head-controls>*{min-width:0}
+  .kpi-value,.account-balance{overflow-wrap:anywhere}
+  .account-top{gap:12px}
+  .modal{max-height:calc(100vh - 40px);overflow-y:auto}
+  @media(max-width:1020px){.saving-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.tx-table td:nth-child(2){min-width:240px}}
+  @media(max-width:820px){.chart-grid{grid-template-columns:1fr}.chart-grid .wide{grid-column:auto}.chart-grid .card{min-height:0}.settings-grid{grid-template-columns:1fr}}
+  @media(max-width:680px){
+    input,select{font-size:16px}
+    .page-head>*{width:100%}
+    .head-controls{flex-wrap:wrap}
+    .head-controls>*{flex:1 1 140px}
+    .toolbar>*{flex:1 1 140px}
+    .toolbar .search{min-width:0;flex-basis:100%}
+    .bar-item{grid-template-columns:80px minmax(0,1fr) 70px;gap:8px}
+    .bar-item>*:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .table th,.table td{padding:11px 12px}
+    .table-wrap{-webkit-overflow-scrolling:touch}
+    .tx-date-heading{flex-direction:column;align-items:flex-start;gap:6px}
+    .tx-date-heading>div{text-align:left}
+    .tx-date-balances{justify-content:flex-start}
+    .bank-balance-pill{min-width:150px}
+    .fy-indicator{margin-top:-10px}
+    .modal-backdrop{padding:12px;align-items:end}
+    .modal{padding:18px;border-radius:18px;max-height:calc(100vh - 24px)}
+    .toast{left:15px;right:15px;bottom:calc(80px + env(safe-area-inset-bottom));text-align:center}
+    .saving-summary{grid-template-columns:1fr}
+  }
+  @media(max-width:420px){
+    .kpis{grid-template-columns:1fr}
+    .kpi{min-height:0;gap:12px}
+    .main{padding:14px 12px 92px}
+    .card{padding:13px}
+    .txrow{grid-template-columns:34px minmax(0,1fr) auto;gap:9px}
+    .txicon{width:34px;height:34px}
+    .form-actions .btn{flex:1 1 100%}
+  }
   </style>
 </head>
 <body>
