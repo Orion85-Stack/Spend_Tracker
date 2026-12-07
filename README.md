@@ -20,7 +20,7 @@ Open `index.html` in a modern browser. No install or account is required. The ap
 
 - The app imports only the first worksheet, `Data`. Other tabs are not used as additional sources.
 - Workbook dates run from 20 February to 17 July 2026. The app begins in the latest imported month, July 2026.
-- The workbook has no opening current-account balance or budget amounts. Add a current balance in Settings and enter your budgets before using those views as live measures.
+- The workbook has no opening bank-account balances or budget amounts. Add each bank account, its type label (Current, Savings, Investment, Cash, or Other), and opening balance in Settings, then enter budgets before using those views as live measures. Transaction entries are assigned to one bank account and adjust its running balance; the dashboard shows the combined balance.
 - The workbook's `Main Category` determines whether an ordinary transaction is income or expense. `Debt Payment` remains an expense. `Savings Pmt` and `Investment` are treated as transfers: they reduce current cash and add to the imported savings pool, while staying out of P&L expenses. The source does not identify a destination savings account for those transfers.
 - Currency defaults to South African rand (ZAR), based on the workbook context. Change it in Settings if needed.
 - The balance date is the start of that date; transactions dated on or after it adjust the balance.
