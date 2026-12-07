@@ -13,7 +13,7 @@ Open `index.html` in a modern browser. No install or account is required. The ap
 - A list of upcoming commitments (such as rent or debt payments) deducted from the cash allowance when due before the target date.
 - Transaction entry and search, transfers between any tracked bank, savings, and investment accounts, CSV export, editable income/expense/savings categories, and monthly category budgets. Account transfers update both balances and stay outside income, expenses, and profit & loss.
 - MTD and YTD profit-and-loss views with actual, budget, favourable variance, and matching prior-year periods.
-- Configurable recurring financial year dates. Financial year to date reporting follows the configured start and end; partial-month budgets are prorated by days, with a like-for-like prior-year comparison.
+- Configurable recurring financial year dates and a shared financial-year selector for available history. Reports, transaction history, Overview activity, savings movements, and month-based views follow the selected year; financial-year reports prorate partial-month budgets and compare matching prior-year dates.
 - Graphs for spending by category, month-to-month inflows/outflows, and daily spending.
 - Bank accounts include a bank or institution field and account type; the institution appears in account selectors, transaction history, and CSV exports.
 - Savings and investment account balances, contributions, and transfers from the current account. Accounts added in Savings & investments are linked into Settings → Bank accounts with the same bank, type, and starting balance.
