@@ -14,7 +14,8 @@ Open `index.html` in a modern browser. No install or account is required. The ap
 - Transaction entry and search, CSV export, editable income/expense/savings categories, and monthly category budgets.
 - MTD and YTD profit-and-loss views with actual, budget, favourable variance, and matching prior-year periods.
 - Graphs for spending by category, month-to-month inflows/outflows, and daily spending.
-- Savings and investment account balances, contributions, and transfers from the current account. Accounts added in Savings & investments are linked into Settings → Bank accounts with the same type and starting balance.
+- Bank accounts include a bank or institution field and account type; the institution appears in account selectors, transaction history, and CSV exports.
+- Savings and investment account balances, contributions, and transfers from the current account. Accounts added in Savings & investments are linked into Settings → Bank accounts with the same bank, type, and starting balance.
 
 ## Workbook assumptions
 
