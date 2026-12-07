@@ -11,7 +11,7 @@ Open `index.html` in a modern browser. No install or account is required. The ap
 - 621 transactions imported from the workbook's first tab, with the date, description, amount, and subcategory preserved.
 - Dashboard with monthly income, expense, category budget progress, recent transactions, and a daily cash allowance through a chosen date.
 - A list of upcoming commitments (such as rent or debt payments) deducted from the cash allowance when due before the target date.
-- Transaction entry and search, CSV export, editable income/expense/savings categories, and monthly category budgets.
+- Transaction entry and search, transfers between any tracked bank, savings, and investment accounts, CSV export, editable income/expense/savings categories, and monthly category budgets. Account transfers update both balances and stay outside income, expenses, and profit & loss.
 - MTD and YTD profit-and-loss views with actual, budget, favourable variance, and matching prior-year periods.
 - Configurable recurring financial year dates. Financial year to date reporting follows the configured start and end; partial-month budgets are prorated by days, with a like-for-like prior-year comparison.
 - Graphs for spending by category, month-to-month inflows/outflows, and daily spending.
