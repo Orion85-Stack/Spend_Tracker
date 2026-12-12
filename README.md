@@ -4,7 +4,16 @@ A local-first personal budget and finance tracker seeded from the **Data** tab o
 
 ## Open the app
 
-Open `index.html` in a modern browser. No install or account is required. The app saves changes in that browser's local storage; use **Settings → Download backup** to save a portable JSON copy. To move the data to another browser, open the app there and restore the backup.
+Visit the deployed site and sign in (or create an account). Your transactions, categories, budgets, accounts and settings are saved to your account in a Netlify Database and load on any device you sign in on. Changes save automatically; the status next to your avatar shows when everything is saved. If you used the app before accounts existed, the data saved in that browser is copied into your account the first time you sign in there.
+
+**Settings → Download backup** still saves a portable JSON copy, and **Restore backup** loads one into your account.
+
+### Project layout
+
+- `public/` — the app (`index.html`) and seed data.
+- `src/auth.js` — sign-in screens and cloud sync, bundled to `public/auth.js` at build time.
+- `netlify/functions/state.mts` — the `/api/state` endpoint that loads and saves the signed-in user's data.
+- `db/schema.ts` — database schema; migrations live in `netlify/database/migrations/`.
 
 ## Included
 
