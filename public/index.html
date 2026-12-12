@@ -15,7 +15,7 @@
     @media(max-width:680px){.tx-form-grid{grid-template-columns:1fr}.tx-form-grid .tx-description{grid-column:auto}.tx-table td:nth-child(2){min-width:230px}}
   .report-group td{background:#f1f5ef;color:#49634b;font-size:10px;font-weight:700;letter-spacing:.65px;text-transform:uppercase}.group-total td{background:#fbfcfa;font-weight:700;border-top:1px solid var(--line)}.report-subsection td{background:#fafbf9;color:#647065;font-size:11px;font-weight:700}.statement-total td{font-weight:700;border-top:1px solid var(--line)}.net-total td{font-size:13px;font-weight:800;background:#edf3ea;border-top:2px solid #adc3ab;border-bottom:2px solid #adc3ab}
 
-    .app{display:block;min-height:100vh}.sidebar{position:fixed;z-index:4;inset:auto 0 0 0;width:100%;height:82px;padding:8px 16px;background:#1f3227;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:16px;box-shadow:0 -8px 28px rgba(20,38,27,.14);transform:none;transition:none}.brand,.navlabel,.sidebar-note{display:none}.navgroup{display:flex;align-items:center;gap:6px}.nav{min-width:78px;padding:8px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;font-size:11px;white-space:nowrap}.nav .ico{width:auto;font-size:16px}.sidebar.open{transform:none}.main{max-width:none;padding:26px clamp(20px,4vw,58px) 120px}.mobile-menu{display:none!important}
+    .app{display:block;min-height:100vh}.sidebar{position:fixed;z-index:4;inset:auto 0 0 0;width:100%;height:82px;padding:8px 16px;background:#1f3227;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:16px;box-shadow:0 -8px 28px rgba(20,38,27,.14);transform:none;transition:none}.brand,.navlabel,.sidebar-note{display:none}.navgroup{display:flex;align-items:center;gap:6px}.nav{min-width:78px;padding:8px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;font-size:11px;white-space:nowrap}.nav .ico{width:auto;font-size:16px}.nav-label{line-height:1.15}.nav-break{display:block}.sidebar.open{transform:none}.main{max-width:none;padding:26px clamp(20px,4vw,58px) 120px}.mobile-menu{display:none!important}
     @media(max-width:680px){.sidebar{inset:auto 0 0 0;width:100%;height:calc(68px + env(safe-area-inset-bottom));justify-content:flex-start;gap:4px;padding:5px 8px calc(5px + env(safe-area-inset-bottom));overflow-x:auto;overflow-y:hidden;scrollbar-width:none}.sidebar::-webkit-scrollbar{display:none}.navgroup{gap:1px;flex:0 0 auto}.nav{min-width:48px;padding:5px 6px;font-size:9px}.nav .ico{font-size:15px}.main{padding:17px 15px 96px}.mobile-menu{display:none!important}}
   
 
@@ -156,7 +156,7 @@
     </div>
     <div class="navgroup"><div class="navlabel">Plan & review</div>
       <button class="nav" data-page="reports"><span class="ico">▧</span>Reports</button>
-      <button class="nav" data-page="savings"><span class="ico">◉</span>Savings & investments</button>
+      <button class="nav" data-page="savings"><span class="ico">◉</span><span class="nav-label">Savings &amp; <span class="nav-break">investments</span></span></button>
       <button class="nav" data-page="settings"><span class="ico">⚙</span>Settings</button>
     </div>
     <div class="sidebar-note"><b>Synced to your account</b>Your entries are saved to your account and available on any device you sign in on.</div>
