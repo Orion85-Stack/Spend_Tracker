@@ -747,6 +747,55 @@
       height: 250px
     }
 
+    .rank-list {
+      display: grid;
+      gap: 12px
+    }
+
+    .rank-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 4px 12px;
+      align-items: center
+    }
+
+    .rank-text {
+      display: grid;
+      min-width: 0
+    }
+
+    .rank-text span {
+      font-weight: 600;
+      font-size: 13px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap
+    }
+
+    .rank-text small {
+      color: var(--muted);
+      font-size: 11px
+    }
+
+    .rank-row strong {
+      font-size: 13px
+    }
+
+    .rank-bar {
+      grid-column: 1/-1;
+      height: 5px;
+      background: #eef1ec;
+      border-radius: 4px;
+      overflow: hidden
+    }
+
+    .rank-bar i {
+      display: block;
+      height: 100%;
+      background: #83a575;
+      border-radius: 4px
+    }
+
     .saving-summary {
       grid-template-columns: repeat(3, minmax(0, 1fr));
       margin-bottom: 16px
@@ -2109,7 +2158,103 @@
         $('#content').innerHTML = head('Profit & loss', 'Income and operating expenses make up net profit. Debt repayments and savings contributions appear separately below it as cash movements.', `<div class="report-date"><label class="subtle" for="reportDate">Report through</label><input id="reportDate" type="date" value="${esc(d)}"></div><div class="report-toggle" role="group" aria-label="Report period"><button type="button" class="${reportView === 'mtd' ? 'active' : ''}" data-report-view="mtd" aria-pressed="${reportView === 'mtd'}">Month to date</button><button type="button" class="${reportView === 'ytd' ? 'active' : ''}" data-report-view="ytd" aria-pressed="${reportView === 'ytd'}">Financial year to date</button></div>`) + `<div class="notice">*Financial year runs ${fmtDate(fy.start)} to ${fmtDate(fy.end)}. Budgets are prorated by days for partial months. Favourable variance: income actual less budget; operating expense, debt and savings budgets less actual. Savings transfers and debt repayments affect cash flow, but are excluded from profit & loss.</div>${reportView === 'mtd' ? block('Month to date', makePeriod(false)) : block('Financial year to date', makePeriod(true))}`;
         $('#reportDate').onchange = e => { state.reportDate = e.target.value; state.selectedFinancialYearStart = financialYearRange(e.target.value).start; state.month = e.target.value.slice(0, 7); persist(); render() }; document.querySelectorAll('[data-report-view]').forEach(b => b.onclick = () => { state.reportView = b.dataset.reportView; persist(); render() });
       }
-      function graphs() { const m = state.month, [start, end] = monthBounds(m); $('#content').innerHTML = head('Your money, in pictures', 'See where spending goes and how cash flow changes month by month.', selectMonths()) + `<div class="grid chart-grid"><div class="card"><div class="card-head"><div><h2>Spending by main grouping</h2><small>${monthName(m)}</small></div></div><div class="chart-wrap"><canvas id="donut"></canvas></div></div><div class="card"><div class="card-head"><div><h2>Income and outflows</h2><small>Monthly totals · imported history</small></div></div><div class="chart-wrap"><canvas id="monthly"></canvas></div></div><div class="card wide"><div class="card-head"><div><h2>Daily spending</h2><small>${monthName(m)}</small></div></div><div class="chart-wrap"><canvas id="daily"></canvas></div></div></div>`; $('#monthPick').onchange = e => setMonthFromPicker(e.target.value); drawGraphs(start, end, m) }
+      function graphs() {
+        const m = state.month, [start, end] = monthBounds(m), pm = shiftMonth(m, -1), [ps, pe] = monthBounds(pm);
+        const inc = incomeTotal(start, end), out = expenseTotal(start, end), prevOut = expenseTotal(ps, pe), rate = inc > 0 ? (inc - out) / inc * 100 : null;
+        const daysElapsed = m === todayISO.slice(0, 7) ? Number(todayISO.slice(8, 10)) : Number(end.slice(-2)), avgDaily = out / Math.max(1, daysElapsed);
+        const change = prevOut > 0 ? (out - prevOut) / prevOut * 100 : null;
+        const card = (id, title, sub, cls = '') => `<div class="card ${cls}"><div class="card-head"><div><h2>${title}</h2><small>${sub}</small></div></div><div class="chart-wrap"><canvas id="${id}" role="img" aria-label="${esc(title)}"></canvas></div></div>`;
+        $('#content').innerHTML = head('Your money, in pictures', 'See where spending goes, how cash flow changes, and whether you are on pace for the month.', selectMonths()) +
+          `<div class="grid kpis">${kpi('Savings rate', rate === null ? '—' : `${rate.toFixed(1)}%`, rate === null ? 'No income recorded this month' : 'Share of income not spent', '◉', rate !== null && rate < 0 ? 'negative' : 'positive')}${kpi('Average daily spend', money(avgDaily), `${daysElapsed} day${daysElapsed === 1 ? '' : 's'} of ${monthName(m)}`, '◷')}${kpi('Spend vs last month', change === null ? '—' : `${change > 0 ? '+' : change < 0 ? '−' : ''}${Math.abs(change).toFixed(1)}%`, change === null ? 'No spending last month to compare' : `${money(out)} vs ${money(prevOut)}`, '⇅', change !== null && change > 0 ? 'negative' : 'positive')}${kpi('Transactions', String(state.transactions.filter(t => t.type === 'expense' && inRange(t, start, end)).length), 'Expenses recorded this month', '≡')}</div>` +
+          `<div class="grid chart-grid">${card('donut', 'Spending by main grouping', monthName(m))}${card('monthly', 'Income and outflows', 'Monthly totals · imported history')}${card('pace', 'Spending pace', `Cumulative spend · ${monthName(m)} vs ${monthName(pm)}`, 'wide')}${card('savingsRate', 'Savings rate by month', 'Income minus expenses, as a share of income · last 12 months')}${card('netFlow', 'Net cash flow', 'Income minus expenses · last 12 months')}${card('groupTrend', 'Top groupings over time', 'Monthly spend for your five biggest groupings · last 6 months', 'wide')}${card('budgetVsActual', 'Budget vs actual', `Expense budgets by grouping · ${monthName(m)}`)}${card('weekday', 'Spending by day of week', `Average per weekday · 3 months to ${monthName(m)}`)}${card('daily', 'Daily spending', monthName(m), 'wide')}<div class="card"><div class="card-head"><div><h2>Where the money went</h2><small>Top payees by total spend · ${monthName(m)}</small></div></div><div id="topPayees" class="rank-list"></div></div><div class="card"><div class="card-head"><div><h2>Largest expenses</h2><small>Single biggest transactions · ${monthName(m)}</small></div></div><div id="topExpenses" class="rank-list"></div></div></div>`;
+        $('#monthPick').onchange = e => setMonthFromPicker(e.target.value); drawGraphs(start, end, m); drawMoreGraphs(start, end, m)
+      }
+      function shiftMonth(m, n) { const [y, mo] = m.split('-').map(Number), d = new Date(y, mo - 1 + n, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}` }
+      function monthsEnding(m, n) { return Array.from({ length: n }, (_, i) => shiftMonth(m, i - n + 1)) }
+      function expenseTotal(a, b) { return state.transactions.filter(t => t.type === 'expense' && inRange(t, a, b)).reduce((n, t) => n + t.amount, 0) }
+      function incomeTotal(a, b) { return state.transactions.filter(t => t.type === 'income' && inRange(t, a, b)).reduce((n, t) => n + t.amount, 0) }
+      function groupOf(t) { const c = state.categories.find(c => c.name === t.category); return c?.group || defaultGroup(t.category, t.type) }
+      function shortMoney(n) { const a = Math.abs(n), s = n < 0 ? '−' : ''; return a >= 1e6 ? `${s}${sym()}${(a / 1e6).toFixed(1)}m` : a >= 1e3 ? `${s}${sym()}${(a / 1e3).toFixed(a >= 1e4 ? 0 : 1)}k` : `${s}${sym()}${Math.round(a)}` }
+      function monthShort(mm) { return new Date(mm + '-01T12:00:00').toLocaleDateString('en-ZA', { month: 'short' }) }
+      function emptyChart(x, msg) { x.fillStyle = '#788179'; x.font = '13px DM Sans'; x.textAlign = 'left'; x.fillText(msg, 12, 30) }
+      function gridLines(x, left, right, top, bot, max, min = 0, fmt = shortMoney) { x.strokeStyle = '#e8ece6'; x.lineWidth = 1; x.fillStyle = '#9aa29b'; x.font = '10px DM Sans'; x.textAlign = 'right'; for (let i = 0; i <= 3; i++) { const v = max - (max - min) * i / 3, yy = top + (bot - top) * i / 3; x.beginPath(); x.moveTo(left, yy); x.lineTo(right, yy); x.stroke(); x.fillText(fmt(v), left - 6, yy + 3) } }
+      function drawMoreGraphs(start, end, m) {
+        const expenses = state.transactions.filter(t => t.type === 'expense');
+        // Spending pace: cumulative this month vs last month, with budget pace line
+        let { x, w, h } = canvasContext('pace'); {
+          const pm = shiftMonth(m, -1), [ps, pe] = monthBounds(pm), days = Number(end.slice(-2)), pdays = Number(pe.slice(-2)), isCurrent = m === todayISO.slice(0, 7), lastDay = isCurrent ? Number(todayISO.slice(8, 10)) : days;
+          const cum = (from, to, n) => { const by = Array(n).fill(0); expenses.filter(t => inRange(t, from, to)).forEach(t => by[Number(t.date.slice(-2)) - 1] += t.amount); let run = 0; return by.map(v => run += v) };
+          const cur = cum(start, end, days).slice(0, lastDay), prev = cum(ps, pe, pdays), budgetTotal = activeCats().filter(c => c.type === 'expense').reduce((n, c) => n + budgetFor(c.name, m), 0);
+          const max = Math.max(1, ...cur, ...prev, budgetTotal), left = 52, right = w - 10, top = 24, bot = h - 26, X = d => left + (d - 1) / Math.max(1, 30) * (right - left), Y = v => bot - v / max * (bot - top);
+          gridLines(x, left, right, top, bot, max);
+          if (budgetTotal > 0) { x.setLineDash([5, 5]); x.strokeStyle = '#c8b27a'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(X(1), Y(budgetTotal / days)); x.lineTo(X(days), Y(budgetTotal)); x.stroke(); x.setLineDash([]) }
+          const line = (arr, color, width) => { x.beginPath(); arr.forEach((v, i) => i ? x.lineTo(X(i + 1), Y(v)) : x.moveTo(X(1), Y(v))); x.strokeStyle = color; x.lineWidth = width; x.lineJoin = 'round'; x.stroke() };
+          line(prev, '#b9c4b7', 2); line(cur, '#35654a', 2.75);
+          if (cur.length) { const lx = X(cur.length), ly = Y(cur[cur.length - 1]); x.beginPath(); x.arc(lx, ly, 4, 0, Math.PI * 2); x.fillStyle = '#35654a'; x.fill(); x.font = '700 11px DM Sans'; x.textAlign = lx > right - 80 ? 'right' : 'left'; x.fillText(money(cur[cur.length - 1]), lx + (lx > right - 80 ? -8 : 8), ly - 8) }
+          x.fillStyle = '#788179'; x.font = '10px DM Sans'; x.textAlign = 'center';[1, 8, 15, 22, 29].forEach(d => x.fillText(String(d), X(d), h - 8));
+          const legend = [['This month', '#35654a'], ['Last month', '#b9c4b7']].concat(budgetTotal > 0 ? [['Budget pace', '#c8b27a']] : []); let lx = left; x.textAlign = 'left'; legend.forEach(([t, c]) => { x.fillStyle = c; x.fillRect(lx, 4, 14, 3); x.fillStyle = '#667168'; x.fillText(t, lx + 19, 9); lx += x.measureText(t).width + 38 })
+        }
+        // Savings rate by month
+        ({ x, w, h } = canvasContext('savingsRate')); {
+          const months = monthsEnding(m, 12), rates = months.map(mm => { const [a, b] = monthBounds(mm), inc = incomeTotal(a, b), out = expenseTotal(a, b); return inc > 0 ? (inc - out) / inc * 100 : null }), vals = rates.filter(v => v !== null);
+          if (!vals.length) emptyChart(x, 'No income recorded in the last 12 months'); else {
+            const maxV = Math.max(20, ...vals), minV = Math.min(0, ...vals), left = 38, right = w - 8, top = 12, bot = h - 26, Y = v => bot - (v - minV) / (maxV - minV) * (bot - top), gw = (right - left) / months.length;
+            gridLines(x, left, right, top, bot, maxV, minV, v => `${Math.round(v)}%`);
+            x.strokeStyle = '#9aa29b'; x.lineWidth = 1; x.beginPath(); x.moveTo(left, Y(0)); x.lineTo(right, Y(0)); x.stroke();
+            if (maxV >= 20) { x.setLineDash([4, 4]); x.strokeStyle = '#c8b27a'; x.beginPath(); x.moveTo(left, Y(20)); x.lineTo(right, Y(20)); x.stroke(); x.setLineDash([]); x.fillStyle = '#a8925a'; x.font = '10px DM Sans'; x.textAlign = 'right'; x.fillText('20% goal', right, Y(20) - 4) }
+            rates.forEach((v, i) => { const cx = left + gw * i + gw / 2, bw = Math.min(22, gw * .6); if (v !== null) { x.fillStyle = v < 0 ? '#c25e59' : '#76a277'; const y0 = Y(0), y1 = Y(v); x.fillRect(cx - bw / 2, Math.min(y0, y1), bw, Math.max(1, Math.abs(y1 - y0))) } x.fillStyle = '#788179'; x.font = '10px DM Sans'; x.textAlign = 'center'; if (gw >= 26 || i % 2 === months.length % 2) x.fillText(monthShort(months[i]).slice(0, 3), cx, h - 8) })
+          }
+        }
+        // Net cash flow
+        ({ x, w, h } = canvasContext('netFlow')); {
+          const months = monthsEnding(m, 12), nets = months.map(mm => { const [a, b] = monthBounds(mm); return incomeTotal(a, b) - expenseTotal(a, b) });
+          if (!nets.some(Boolean)) emptyChart(x, 'No activity in the last 12 months'); else {
+            const maxV = Math.max(1, ...nets), minV = Math.min(0, ...nets), left = 48, right = w - 8, top = 12, bot = h - 26, Y = v => bot - (v - minV) / (maxV - minV) * (bot - top), gw = (right - left) / months.length;
+            gridLines(x, left, right, top, bot, maxV, minV);
+            x.strokeStyle = '#9aa29b'; x.lineWidth = 1; x.beginPath(); x.moveTo(left, Y(0)); x.lineTo(right, Y(0)); x.stroke();
+            nets.forEach((v, i) => { const cx = left + gw * i + gw / 2, bw = Math.min(22, gw * .6), y0 = Y(0), y1 = Y(v); x.fillStyle = v < 0 ? '#df9a73' : '#416a4c'; x.fillRect(cx - bw / 2, Math.min(y0, y1), bw, Math.max(1, Math.abs(y1 - y0))); x.fillStyle = '#788179'; x.font = '10px DM Sans'; x.textAlign = 'center'; if (gw >= 26 || i % 2 === months.length % 2) x.fillText(monthShort(months[i]).slice(0, 3), cx, h - 8) })
+          }
+        }
+        // Top groupings over time (stacked bars)
+        ({ x, w, h } = canvasContext('groupTrend')); {
+          const months = monthsEnding(m, 6), [fs] = monthBounds(months[0]), totalsByGroup = {}; expenses.filter(t => inRange(t, fs, end)).forEach(t => { const g = groupOf(t); totalsByGroup[g] = (totalsByGroup[g] || 0) + t.amount });
+          const top5 = Object.entries(totalsByGroup).sort((a, b) => b[1] - a[1]).slice(0, 5).map(e => e[0]), series = [...top5, 'Everything else'];
+          if (!top5.length) emptyChart(x, 'No spending in the last 6 months'); else {
+            const data = months.map(mm => { const [a, b] = monthBounds(mm), row = Object.fromEntries(series.map(s => [s, 0])); expenses.filter(t => inRange(t, a, b)).forEach(t => { const g = groupOf(t); row[top5.includes(g) ? g : 'Everything else'] += t.amount }); return row });
+            const colors = [...palette.slice(0, 5), '#d7ddd3'], legendH = w < 520 ? 34 : 20, left = 52, right = w - 8, top = legendH + 8, bot = h - 24, max = Math.max(1, ...data.map(r => series.reduce((n, s) => n + r[s], 0))), gw = (right - left) / months.length, bw = Math.min(46, gw * .55);
+            gridLines(x, left, right, top, bot, max);
+            data.forEach((r, i) => { const cx = left + gw * i + gw / 2; let y = bot; series.forEach((s, j) => { const hh = r[s] / max * (bot - top); if (hh > 0) { x.fillStyle = colors[j]; x.fillRect(cx - bw / 2, y - hh, bw, Math.max(0, hh - 1)); y -= hh } }); x.fillStyle = '#788179'; x.font = '10px DM Sans'; x.textAlign = 'center'; x.fillText(monthShort(months[i]), cx, h - 7) });
+            let lx = 4, ly = 8; x.font = '10px DM Sans'; x.textAlign = 'left'; series.forEach((s, j) => { const label = s.length > 22 ? s.slice(0, 21) + '…' : s, tw = x.measureText(label).width + 26; if (lx + tw > w) { lx = 4; ly += 14 } x.fillStyle = colors[j]; x.fillRect(lx, ly - 7, 8, 8); x.fillStyle = '#526052'; x.fillText(label, lx + 12, ly); lx += tw })
+          }
+        }
+        // Budget vs actual by grouping
+        ({ x, w, h } = canvasContext('budgetVsActual')); {
+          const rows = {}; activeCats().filter(c => c.type === 'expense').forEach(c => { const g = c.group || 'Other spending'; rows[g] = rows[g] || { b: 0, a: 0 }; rows[g].b += budgetFor(c.name, m); rows[g].a += expenseActual(c.name, start, end) });
+          const list = Object.entries(rows).filter(([, r]) => r.b > 0).sort((p, q) => q[1].b - p[1].b).slice(0, 6);
+          if (!list.length) emptyChart(x, 'Set category budgets on the Budget page to compare'); else {
+            const labelW = Math.min(130, w * .36), left = labelW + 8, right = w - 64, rowH = Math.min(36, (h - 10) / list.length), max = Math.max(1, ...list.map(([, r]) => Math.max(r.a, r.b)));
+            list.forEach(([g, r], i) => { const y = 6 + i * rowH, bw = r.b / max * (right - left), aw = r.a / max * (right - left), over = r.a > r.b; x.fillStyle = '#526052'; x.font = '11px DM Sans'; x.textAlign = 'left'; x.fillText(g.length > 19 ? g.slice(0, 18) + '…' : g, 0, y + rowH / 2 + 3); x.fillStyle = '#eef1ec'; x.fillRect(left, y + rowH * .2, bw, rowH * .6); x.fillStyle = over ? '#c25e59' : '#76a277'; x.fillRect(left, y + rowH * .32, aw, rowH * .36); x.strokeStyle = '#526052'; x.lineWidth = 2; x.beginPath(); x.moveTo(left + bw, y + rowH * .12); x.lineTo(left + bw, y + rowH * .88); x.stroke(); x.fillStyle = over ? '#c25e59' : '#667168'; x.font = '10px DM Sans'; x.textAlign = 'right'; x.fillText(`${Math.round(r.a / r.b * 100)}%`, w - 2, y + rowH / 2 + 3) })
+          }
+        }
+        // Spending by day of week (average)
+        ({ x, w, h } = canvasContext('weekday')); {
+          const [fs] = monthBounds(shiftMonth(m, -2)), totals = Array(7).fill(0), counts = Array(7).fill(0), names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+          for (let d = new Date(fs + 'T12:00:00'); d <= new Date(end + 'T12:00:00'); d.setDate(d.getDate() + 1)) counts[(d.getDay() + 6) % 7]++;
+          expenses.filter(t => inRange(t, fs, end)).forEach(t => totals[(new Date(t.date + 'T12:00:00').getDay() + 6) % 7] += t.amount);
+          const avg = totals.map((v, i) => counts[i] ? v / counts[i] : 0), max = Math.max(1, ...avg), peak = avg.indexOf(Math.max(...avg));
+          if (!totals.some(Boolean)) emptyChart(x, 'No spending in the last 3 months'); else {
+            const left = 48, right = w - 8, top = 18, bot = h - 26, gw = (right - left) / 7, bw = Math.min(34, gw * .6);
+            gridLines(x, left, right, top, bot, max);
+            avg.forEach((v, i) => { const cx = left + gw * i + gw / 2, hh = v / max * (bot - top); x.fillStyle = i === peak ? '#416a4c' : i >= 5 ? '#a8c39a' : '#c8d99f'; x.fillRect(cx - bw / 2, bot - hh, bw, hh); x.fillStyle = '#788179'; x.font = '10px DM Sans'; x.textAlign = 'center'; x.fillText(names[i], cx, h - 8); if (i === peak) { x.fillStyle = '#35654a'; x.font = '700 10px DM Sans'; x.fillText(shortMoney(v), cx, bot - hh - 5) } })
+          }
+        }
+        // Ranked lists
+        const monthExp = expenses.filter(t => inRange(t, start, end)), byPayee = {}; monthExp.forEach(t => { const k = (t.description || 'Unnamed').trim(); byPayee[k] = byPayee[k] || { v: 0, n: 0 }; byPayee[k].v += t.amount; byPayee[k].n++ });
+        const total = monthExp.reduce((n, t) => n + t.amount, 0) || 1, payees = Object.entries(byPayee).sort((a, b) => b[1].v - a[1].v).slice(0, 6), maxP = payees[0]?.[1].v || 1;
+        $('#topPayees').innerHTML = payees.length ? payees.map(([name, r]) => `<div class="rank-row"><div class="rank-text"><span>${esc(name)}</span><small>${r.n} transaction${r.n === 1 ? '' : 's'} · ${Math.round(r.v / total * 100)}% of spend</small></div><strong>${money(r.v)}</strong><div class="rank-bar"><i style="width:${r.v / maxP * 100}%"></i></div></div>`).join('') : '<p class="subtle">No expenses this month.</p>';
+        const biggest = [...monthExp].sort((a, b) => b.amount - a.amount).slice(0, 6);
+        $('#topExpenses').innerHTML = biggest.length ? biggest.map(t => `<div class="rank-row"><div class="rank-text"><span>${esc(t.description)}</span><small>${esc(t.category)} · ${shortDate(t.date)}</small></div><strong class="negative">${money(t.amount)}</strong></div>`).join('') : '<p class="subtle">No expenses this month.</p>';
+      }
       const palette = ['#416a4c', '#83a575', '#c8d99f', '#e4a179', '#708fa0', '#a5a3c2', '#d5b06f', '#ad796d', '#72948a', '#8492a8', '#c0c9ad'];
       function canvasContext(id) { const c = $('#' + id); const r = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1; c.width = Math.max(1, r.width * dpr); c.height = Math.max(1, r.height * dpr); const x = c.getContext('2d'); x.scale(dpr, dpr); return { x, w: r.width, h: r.height } }
       function drawGraphs(start, end, m) {
