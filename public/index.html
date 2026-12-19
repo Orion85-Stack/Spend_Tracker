@@ -1804,6 +1804,149 @@
         flex: 1 1 160px
       }
     }
+
+    /* ---------- Sign-in screen ---------- */
+    .auth-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow-y: auto;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(201, 220, 155, .35), transparent 45%),
+        radial-gradient(circle at 85% 90%, rgba(53, 101, 74, .12), transparent 50%),
+        var(--bg)
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 400px;
+      margin: auto;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      box-shadow: 0 20px 50px rgba(30, 50, 35, .09);
+      padding: 34px 32px 28px
+    }
+
+    .auth-card .brand {
+      display: flex;
+      padding: 0;
+      margin-bottom: 26px;
+      color: var(--ink)
+    }
+
+    .auth-card h2 {
+      font-size: 22px;
+      letter-spacing: -.4px;
+      margin-bottom: 6px
+    }
+
+    .auth-card form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 18px
+    }
+
+    .auth-card input {
+      width: 100%;
+      padding: 12px 14px
+    }
+
+    .auth-card .btn {
+      width: 100%;
+      padding: 12px 15px;
+      margin-top: 4px
+    }
+
+    .auth-card .btn:disabled {
+      opacity: .65;
+      cursor: default
+    }
+
+    .auth-msg {
+      margin: 0;
+      font-size: 13.5px
+    }
+
+    #authMsg {
+      margin-top: 12px
+    }
+
+    #authMsg:empty {
+      display: none
+    }
+
+    .auth-msg.error {
+      color: var(--red);
+      background: #fbefee;
+      border-radius: 10px;
+      padding: 10px 12px
+    }
+
+    .auth-msg.ok {
+      color: var(--green);
+      background: var(--green2);
+      border-radius: 10px;
+      padding: 10px 12px
+    }
+
+    .auth-loading {
+      margin: 0;
+      text-align: center;
+      padding: 18px 0
+    }
+
+    .auth-links {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line)
+    }
+
+    .auth-links button {
+      border: 0;
+      background: none;
+      padding: 0;
+      color: var(--green);
+      font-weight: 600;
+      font-size: 13.5px
+    }
+
+    .auth-links button:hover {
+      text-decoration: underline
+    }
+
+    .auth-links button:only-child {
+      margin: 0 auto
+    }
+
+    #authBody > .btn {
+      width: 100%;
+      margin-top: 14px
+    }
+
+    .signout {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 8px 13px;
+      font-weight: 600;
+      font-size: 13px
+    }
+
+    .signout:hover {
+      background: var(--green2);
+      border-color: #cfdccf
+    }
   </style>
 </head>
 
