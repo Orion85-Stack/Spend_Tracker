@@ -910,6 +910,33 @@
       display: none
     }
 
+    .form-group[hidden] {
+      display: none
+    }
+
+    .form-error {
+      margin: 12px 0 0;
+      color: #a44a42;
+      font-size: 12px;
+      line-height: 1.5
+    }
+
+    .form-error:empty {
+      display: none
+    }
+
+    .row-added td {
+      animation: row-added 4s ease-out
+    }
+
+    @keyframes row-added {
+
+      0%,
+      50% {
+        background: #dcebdc
+      }
+    }
+
     .toast {
       position: fixed;
       bottom: 22px;
@@ -2309,12 +2336,32 @@
         $('#settingsForm').onsubmit = e => { e.preventDefault(); const f = e.target; if (f.financialYearStart.value.slice(5) === f.financialYearEnd.value.slice(5)) return showToast('The first and last day of the financial year cannot be the same'); const code = f.currency.value; state.settings.currency = code; state.settings.symbol = { ZAR: 'R', USD: '$', EUR: '€', GBP: '£', AUD: 'A$', CAD: 'C$' }[code]; state.settings.financialYearStart = f.financialYearStart.value; state.settings.financialYearEnd = f.financialYearEnd.value; state.selectedFinancialYearStart = financialYearRange(todayISO).start; state.month = state.selectedFinancialYearStart.slice(0, 7); persist(); $('#topCurrency').textContent = ({ ZAR: 'South African rand', USD: 'US dollar', EUR: 'Euro', GBP: 'Pound sterling', AUD: 'Australian dollar', CAD: 'Canadian dollar' }[code] + ' · ' + code); showToast('Settings saved'); render() }; $('#addBankAccount').onclick = () => bankAccountModal(); document.querySelectorAll('[data-bank-edit]').forEach(b => b.onclick = () => bankAccountModal(state.bankAccounts.find(a => a.id === b.dataset.bankEdit)));
         $('#obligationForm').onsubmit = e => { e.preventDefault(); const f = e.target; state.obligations.push({ id: 'bill-' + Date.now(), name: f.name.value.trim(), amount: Number(f.amount.value), due: f.due.value, bankAccount: f.bankAccount.value }); persist(); render(); showToast('Commitment added') }; document.querySelectorAll('[data-obligation-account]').forEach(sel => sel.onchange = () => { state.obligations.find(o => o.id === sel.dataset.obligationAccount).bankAccount = sel.value; persist(); showToast(sel.value ? 'Commitment linked to account' : 'Commitment unlinked') }); document.querySelectorAll('[data-obligation]').forEach(b => b.onclick = () => { state.obligations = state.obligations.filter(o => o.id !== b.dataset.obligation); persist(); render() });
         $('#saveCats').onclick = () => { const old = [...state.categories]; let renamed = {}; document.querySelectorAll('[data-name]').forEach(i => { let idx = +i.dataset.name, n = i.value.trim() || old[idx].name; renamed[old[idx].name] = n; state.categories[idx].name = n; state.categories[idx].type = document.querySelector(`[data-type="${idx}"]`).value; state.categories[idx].group = document.querySelector(`[data-group="${idx}"]`).value.trim() || defaultGroup(n, state.categories[idx].type); state.categories[idx].active = document.querySelector(`[data-active="${idx}"]`).value === 'true' }); state.transactions.forEach(t => { if (renamed[t.category]) t.category = renamed[t.category] }); for (const m in state.budgets) for (const [oldn, newn] of Object.entries(renamed)) if (oldn !== newn && state.budgets[m][oldn] !== undefined) { state.budgets[m][newn] = state.budgets[m][oldn]; delete state.budgets[m][oldn] } persist(); render(); showToast('Labels saved') };
-        $('#addCat').onclick = () => { modalSimple('Add a label', `<div class="form-grid"><div class="form-group full"><label>Label name</label><input id="newCatName" required></div><div class="form-group full"><label>Label type</label><select id="newCatType"><option value="expense">Expense</option><option value="income">Income</option><option value="savings">Savings transfer</option></select></div></div>`, `<button class="btn" id="createCat">Add label</button>`); $('#createCat').onclick = () => { let name = $('#newCatName').value.trim(); if (!name) return; if (state.categories.some(c => c.name.toLowerCase() === name.toLowerCase())) return showToast('That label already exists'); state.categories.push({ name, type: $('#newCatType').value, group: defaultGroup(name, $('#newCatType').value), active: true }); persist(); closeModal(); render(); showToast('Label added') } };
+        $('#addCat').onclick = labelModal;
         document.querySelectorAll('[data-catdelete]').forEach(b => b.onclick = () => { let c = state.categories[+b.dataset.catdelete]; if (!confirm(`Remove “${c.name}”? Transactions using it will remain in the history.`)) return; state.categories = state.categories.filter(x => x !== c); persist(); render() });
         $('#backup').onclick = () => { let blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }), a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'spendwell-backup.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000) };
         $('#restoreFile').onchange = e => { let file = e.target.files[0]; if (!file) return; const r = new FileReader(); r.onload = () => { try { let v = JSON.parse(r.result); if (!v.transactions || !v.categories) throw Error(); state = { ...state, ...v }; persist(); render(); showToast('Backup restored') } catch { showToast('That backup file could not be read') } }; r.readAsText(file) };
       }
-      function modalSimple(title, body, actions) { $('#modal').innerHTML = `<div class="modal"><div class="modal-title"><h2>${title}</h2><button class="icon-btn" data-close>×</button></div>${body}<div class="form-actions">${actions}</div></div>`; $('#modal').classList.add('show'); $('[data-close]').onclick = closeModal }
+      function labelModal() {
+        const NEW_GROUP = '__new__', groups = [...new Set([...state.categories.map(c => c.group), ...['expense', 'income', 'savings'].map(type => defaultGroup('', type))])].sort((a, b) => a.localeCompare(b));
+        $('#modal').innerHTML = `<div class="modal"><div class="modal-title"><h2>Add a label</h2><button type="button" class="icon-btn" data-close aria-label="Close">×</button></div><form id="labelForm" novalidate><div class="form-grid"><div class="form-group full"><label for="newCatName">Spending label</label><input id="newCatName" name="label" placeholder="e.g. School fees" autocomplete="off" aria-describedby="labelError"></div><div class="form-group full"><label for="newCatGroup">Main grouping</label><select id="newCatGroup" name="group">${groups.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join('')}<option value="${NEW_GROUP}">＋ New grouping…</option></select></div><div class="form-group full" id="newGroupField" hidden><label for="newGroupName">New grouping name</label><input id="newGroupName" name="newGroup" placeholder="e.g. Education" autocomplete="off" aria-describedby="labelError"></div><div class="form-group"><label for="newCatType">Type</label><select id="newCatType" name="type"><option value="expense">Expense</option><option value="income">Income</option><option value="savings">Savings transfer</option></select></div><div class="form-group"><label for="newCatActive">Status</label><select id="newCatActive" name="active"><option value="true">Active</option><option value="false">Archived</option></select></div></div><p class="form-error" id="labelError" role="alert"></p><div class="form-actions"><button class="btn" type="submit">Add label</button><button type="button" class="btn light" data-close>Cancel</button></div></form></div>`;
+        $('#modal').classList.add('show'); document.querySelectorAll('#modal [data-close]').forEach(b => b.onclick = closeModal);
+        const f = $('#labelForm'), { label, group, newGroup, type, active } = f.elements;
+        const fail = (field, text) => { $('#labelError').textContent = text; field.focus() };
+        // The grouping follows the chosen type until the user picks one themselves.
+        let groupChosen = false; const suggest = () => { if (!groupChosen) group.value = defaultGroup('', type.value) };
+        suggest(); type.onchange = suggest; group.onchange = () => { groupChosen = true; const isNew = group.value === NEW_GROUP; $('#newGroupField').hidden = !isNew; if (isNew) newGroup.focus() };
+        f.oninput = () => { $('#labelError').textContent = '' }; label.focus();
+        f.onsubmit = e => {
+          e.preventDefault(); const name = label.value.trim(); if (!name) return fail(label, 'Enter a name for the label.');
+          const existing = state.categories.find(c => c.name.toLowerCase() === name.toLowerCase()); if (existing) return fail(label, `“${existing.name}” already exists under ${existing.group}${existing.active === false ? ' and is archived. Set its status to Active in the table to use it again.' : '.'}`);
+          let grouping = group.value; if (grouping === NEW_GROUP) { const typed = newGroup.value.trim(); if (!typed) return fail(newGroup, 'Enter a name for the new grouping.'); grouping = groups.find(g => g.toLowerCase() === typed.toLowerCase()) || typed }
+          // Redrawing the table would drop edits that have not been saved yet, so carry them over.
+          const fields = '[data-group],[data-name],[data-type],[data-active]', fieldKey = el => JSON.stringify({ ...el.dataset }), drafts = new Map([...document.querySelectorAll(fields)].map(el => [fieldKey(el), el.value]));
+          const index = state.categories.push({ name, type: type.value, group: grouping, active: active.value === 'true' }) - 1; persist(); closeModal(); render();
+          document.querySelectorAll(fields).forEach(el => { if (drafts.has(fieldKey(el))) el.value = drafts.get(fieldKey(el)) });
+          const row = document.querySelector(`[data-name="${index}"]`).closest('tr'); row.classList.add('row-added'); row.scrollIntoView({ block: 'center' }); showToast(`“${name}” added under ${grouping}`)
+        };
+      }
       function render() { const p = state.page || 'dashboard'; $('#crumb').textContent = ({ dashboard: 'Overview', transactions: 'Transactions', budget: 'Budget', graphs: 'Graphs', reports: 'Reports', savings: 'Savings & investments', settings: 'Settings' })[p] || 'Overview'; $('#topCurrency').textContent = ({ ZAR: 'South African rand', USD: 'US dollar', EUR: 'Euro', GBP: 'Pound sterling', AUD: 'Australian dollar', CAD: 'Canadian dollar' }[state.settings.currency] || 'South African rand') + ' · ' + (state.settings.currency || 'ZAR'); const fiscalYears = availableFinancialYears(); if (!state.selectedFinancialYearStart || !fiscalYears.some(fy => fy.start === state.selectedFinancialYearStart)) state.selectedFinancialYearStart = financialYearRange(todayISO).start; $('#financialYearSelect').innerHTML = fiscalYears.map(fy => `<option value="${fy.start}" ${fy.start === state.selectedFinancialYearStart ? 'selected' : ''}>${fmtDate(fy.start)} – ${fmtDate(fy.end)}</option>`).join(''); $('#financialYearSelect').onchange = e => { state.selectedFinancialYearStart = e.target.value; const fy = financialYearFromStart(e.target.value); state.month = fy.start.slice(0, 7); state.reportDate = todayISO < fy.start ? fy.start : todayISO > fy.end ? fy.end : todayISO; persist(); render() }; ({ dashboard, transactions, budget, graphs, reports, savings, settings }[p] || dashboard)() }
       // Keep the day count current when the tab is left open past midnight.
       document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && localToday() !== todayISO) { todayISO = localToday(); if ((state.page || 'dashboard') === 'dashboard') render() } });
