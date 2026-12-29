@@ -21,7 +21,7 @@ Visit the deployed site and sign in (or create an account). Your transactions, c
 - Dashboard with monthly income, expense, category budget progress, recent transactions, and a daily cash allowance through a chosen date.
 - A list of upcoming commitments (such as rent or debt payments) deducted from the cash allowance when due before the target date.
 - Transaction entry and search, transfers between any tracked bank, savings, and investment accounts, CSV export, editable income/expense/savings categories, and monthly category budgets. Account transfers update both balances and stay outside income, expenses, and profit & loss.
-- MTD and YTD profit-and-loss views with actual, budget, favourable variance, and matching prior-year periods.
+- MTD and YTD profit-and-loss views with actual, budget, favourable variance, and matching prior-year periods. The MTD view also shows the prior month and the variance against it.
 - Configurable recurring financial year dates and a shared financial-year selector for available history. Reports, transaction history, Overview activity, savings movements, and month-based views follow the selected year; financial-year reports prorate partial-month budgets and compare matching prior-year dates.
 - Graphs for spending by category, month-to-month inflows/outflows, and daily spending.
 - Bank accounts include a bank or institution field and account type; the institution appears in account selectors, transaction history, and CSV exports.
