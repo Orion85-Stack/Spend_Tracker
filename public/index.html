@@ -1949,8 +1949,32 @@
         flex-basis: auto
       }
 
+      /* Seven equal columns, so the tabs always span the full width of the phone */
       .sidebar {
-        justify-content: flex-start
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        align-items: stretch;
+        gap: 0;
+        padding-left: 4px;
+        padding-right: 4px;
+        overflow: hidden
+      }
+
+      .navgroup {
+        display: contents
+      }
+
+      .nav {
+        min-width: 0;
+        padding: 7px 0 0;
+        justify-content: flex-start;
+        font-size: clamp(7.25px, 2.25vw, 10px);
+        line-height: 1.15
+      }
+
+      .nav .ico {
+        height: 20px;
+        line-height: 20px
       }
 
       .fy-indicator select {
@@ -2119,7 +2143,7 @@
       <div class="navgroup">
         <div class="navlabel">Your money</div>
         <button class="nav active" data-page="dashboard"><span class="ico">◫</span>Overview</button>
-        <button class="nav" data-page="transactions"><span class="ico">↕</span>Transactions</button>
+        <button class="nav" data-page="transactions"><span class="ico">↕&#xFE0E;</span>Transactions</button>
         <button class="nav" data-page="budget"><span class="ico">▤</span>Budget</button>
         <button class="nav" data-page="graphs"><span class="ico">▥</span>Graphs</button>
       </div>
@@ -2128,7 +2152,7 @@
         <button class="nav" data-page="reports"><span class="ico">▧</span>Reports</button>
         <button class="nav" data-page="savings"><span class="ico">◉</span><span class="nav-label">Savings &amp; <span
               class="nav-break">investments</span></span></button>
-        <button class="nav" data-page="settings"><span class="ico">⚙</span>Settings</button>
+        <button class="nav" data-page="settings"><span class="ico">⚙&#xFE0E;</span>Settings</button>
       </div>
       <div class="sidebar-note"><b>Synced to your account</b>Your entries are saved to your account and available on any
         device you sign in on.</div>
