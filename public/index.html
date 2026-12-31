@@ -769,6 +769,61 @@
       height: 250px
     }
 
+    /* The legend sits beside the donut when there is room and wraps below it when there is not. */
+    .chart-grid .donut-wrap {
+      height: auto;
+      min-height: 250px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 20px 28px
+    }
+
+    .donut-wrap canvas {
+      flex: none;
+      width: 180px;
+      height: 180px
+    }
+
+    .donut-legend {
+      flex: 1 1 230px;
+      min-width: 0;
+      max-width: 420px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 12px;
+      font-size: 12px;
+      color: #526052
+    }
+
+    .donut-legend:empty {
+      display: none
+    }
+
+    .donut-legend li {
+      display: grid;
+      grid-template-columns: 8px minmax(0, 1fr) auto;
+      align-items: baseline;
+      gap: 8px
+    }
+
+    .donut-legend i {
+      width: 8px;
+      height: 8px
+    }
+
+    .donut-legend span {
+      overflow-wrap: anywhere
+    }
+
+    .donut-legend b {
+      font-weight: 500;
+      white-space: nowrap
+    }
+
     .rank-list {
       display: grid;
       gap: 12px
@@ -2224,7 +2279,7 @@
         const card = (id, title, sub, cls = '') => `<div class="card ${cls}"><div class="card-head"><div><h2>${title}</h2><small>${sub}</small></div></div><div class="chart-wrap"><canvas id="${id}" role="img" aria-label="${esc(title)}"></canvas></div></div>`;
         $('#content').innerHTML = head('Your money, in pictures', 'See where spending goes, how cash flow changes, and whether you are on pace for the month.', selectMonths()) +
           `<div class="grid kpis">${kpi('Savings rate', rate === null ? '—' : `${rate.toFixed(1)}%`, rate === null ? 'No income recorded this month' : 'Share of income not spent', '◉', rate !== null && rate < 0 ? 'negative' : 'positive')}${kpi('Average daily spend', money(avgDaily), `${daysElapsed} day${daysElapsed === 1 ? '' : 's'} of ${monthName(m)}`, '◷')}${kpi('Spend vs last month', change === null ? '—' : `${change > 0 ? '+' : change < 0 ? '−' : ''}${Math.abs(change).toFixed(1)}%`, change === null ? 'No spending last month to compare' : `${money(out)} vs ${money(prevOut)}`, '⇅', change !== null && change > 0 ? 'negative' : 'positive')}${kpi('Transactions', String(state.transactions.filter(t => t.type === 'expense' && inRange(t, start, end)).length), 'Expenses recorded this month', '≡')}</div>` +
-          `<div class="grid chart-grid">${card('donut', 'Spending by main grouping', monthName(m))}${card('monthly', 'Income and outflows', 'Monthly totals · imported history')}${card('pace', 'Spending pace', `Cumulative spend · ${monthName(m)} vs ${monthName(pm)}`, 'wide')}${card('savingsRate', 'Savings rate by month', 'Income minus expenses, as a share of income · last 12 months')}${card('netFlow', 'Net cash flow', 'Income minus expenses · last 12 months')}${card('groupTrend', 'Top groupings over time', 'Monthly spend for your five biggest groupings · last 6 months', 'wide')}${card('budgetVsActual', 'Budget vs actual', `Expense budgets by grouping · ${monthName(m)}`)}${card('weekday', 'Spending by day of week', `Average per weekday · 3 months to ${monthName(m)}`)}${card('daily', 'Daily spending', monthName(m), 'wide')}<div class="card"><div class="card-head"><div><h2>Where the money went</h2><small>Top payees by total spend · ${monthName(m)}</small></div></div><div id="topPayees" class="rank-list"></div></div><div class="card"><div class="card-head"><div><h2>Largest expenses</h2><small>Single biggest transactions · ${monthName(m)}</small></div></div><div id="topExpenses" class="rank-list"></div></div></div>`;
+          `<div class="grid chart-grid"><div class="card"><div class="card-head"><div><h2>Spending by main grouping</h2><small>${monthName(m)}</small></div></div><div class="chart-wrap donut-wrap"><canvas id="donut" role="img" aria-label="Spending by main grouping"></canvas><ul class="donut-legend" id="donutLegend"></ul></div></div>${card('monthly', 'Income and outflows', 'Monthly totals · imported history')}${card('pace', 'Spending pace', `Cumulative spend · ${monthName(m)} vs ${monthName(pm)}`, 'wide')}${card('savingsRate', 'Savings rate by month', 'Income minus expenses, as a share of income · last 12 months')}${card('netFlow', 'Net cash flow', 'Income minus expenses · last 12 months')}${card('groupTrend', 'Top groupings over time', 'Monthly spend for your five biggest groupings · last 6 months', 'wide')}${card('budgetVsActual', 'Budget vs actual', `Expense budgets by grouping · ${monthName(m)}`)}${card('weekday', 'Spending by day of week', `Average per weekday · 3 months to ${monthName(m)}`)}${card('daily', 'Daily spending', monthName(m), 'wide')}<div class="card"><div class="card-head"><div><h2>Where the money went</h2><small>Top payees by total spend · ${monthName(m)}</small></div></div><div id="topPayees" class="rank-list"></div></div><div class="card"><div class="card-head"><div><h2>Largest expenses</h2><small>Single biggest transactions · ${monthName(m)}</small></div></div><div id="topExpenses" class="rank-list"></div></div></div>`;
         $('#monthPick').onchange = e => setMonthFromPicker(e.target.value); drawGraphs(start, end, m); drawMoreGraphs(start, end, m)
       }
       function shiftMonth(m, n) { const [y, mo] = m.split('-').map(Number), d = new Date(y, mo - 1 + n, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}` }
@@ -2243,14 +2298,14 @@
           const pm = shiftMonth(m, -1), [ps, pe] = monthBounds(pm), days = Number(end.slice(-2)), pdays = Number(pe.slice(-2)), isCurrent = m === todayISO.slice(0, 7), lastDay = isCurrent ? Number(todayISO.slice(8, 10)) : days;
           const cum = (from, to, n) => { const by = Array(n).fill(0); expenses.filter(t => inRange(t, from, to)).forEach(t => by[Number(t.date.slice(-2)) - 1] += t.amount); let run = 0; return by.map(v => run += v) };
           const cur = cum(start, end, days).slice(0, lastDay), prev = cum(ps, pe, pdays), budgetTotal = activeCats().filter(c => c.type === 'expense').reduce((n, c) => n + budgetFor(c.name, m), 0);
-          const max = Math.max(1, ...cur, ...prev, budgetTotal), left = 52, right = w - 10, top = 24, bot = h - 26, X = d => left + (d - 1) / Math.max(1, 30) * (right - left), Y = v => bot - v / max * (bot - top);
+          const max = Math.max(1, ...cur, ...prev, budgetTotal), left = 52, right = w - 10, top = 38, bot = h - 26, X = d => left + (d - 1) / Math.max(1, 30) * (right - left), Y = v => bot - v / max * (bot - top);
           gridLines(x, left, right, top, bot, max);
           if (budgetTotal > 0) { x.setLineDash([5, 5]); x.strokeStyle = '#c8b27a'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(X(1), Y(budgetTotal / days)); x.lineTo(X(days), Y(budgetTotal)); x.stroke(); x.setLineDash([]) }
           const line = (arr, color, width) => { x.beginPath(); arr.forEach((v, i) => i ? x.lineTo(X(i + 1), Y(v)) : x.moveTo(X(1), Y(v))); x.strokeStyle = color; x.lineWidth = width; x.lineJoin = 'round'; x.stroke() };
           line(prev, '#b9c4b7', 2); line(cur, '#35654a', 2.75);
           if (cur.length) { const lx = X(cur.length), ly = Y(cur[cur.length - 1]); x.beginPath(); x.arc(lx, ly, 4, 0, Math.PI * 2); x.fillStyle = '#35654a'; x.fill(); x.font = '700 11px DM Sans'; x.textAlign = lx > right - 80 ? 'right' : 'left'; x.fillText(money(cur[cur.length - 1]), lx + (lx > right - 80 ? -8 : 8), ly - 8) }
           x.fillStyle = '#788179'; x.font = '10px DM Sans'; x.textAlign = 'center';[1, 8, 15, 22, 29].forEach(d => x.fillText(String(d), X(d), h - 8));
-          const legend = [['This month', '#35654a'], ['Last month', '#b9c4b7']].concat(budgetTotal > 0 ? [['Budget pace', '#c8b27a']] : []); let lx = left; x.textAlign = 'left'; legend.forEach(([t, c]) => { x.fillStyle = c; x.fillRect(lx, 4, 14, 3); x.fillStyle = '#667168'; x.fillText(t, lx + 19, 9); lx += x.measureText(t).width + 38 })
+          const legend = [['This month', '#35654a'], ['Last month', '#b9c4b7']].concat(budgetTotal > 0 ? [['Budget pace', '#c8b27a']] : []); let lx = w < 360 ? 4 : left; x.textAlign = 'left'; legend.forEach(([t, c]) => { x.fillStyle = c; x.fillRect(lx, 4, 14, 3); x.fillStyle = '#667168'; x.fillText(t, lx + 19, 9); lx += x.measureText(t).width + 38 })
         }
         // Savings rate by month
         ({ x, w, h } = canvasContext('savingsRate')); {
@@ -2316,7 +2371,7 @@
       const palette = ['#416a4c', '#83a575', '#c8d99f', '#e4a179', '#708fa0', '#a5a3c2', '#d5b06f', '#ad796d', '#72948a', '#8492a8', '#c0c9ad'];
       function canvasContext(id) { const c = $('#' + id); const r = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1; c.width = Math.max(1, r.width * dpr); c.height = Math.max(1, r.height * dpr); const x = c.getContext('2d'); x.scale(dpr, dpr); return { x, w: r.width, h: r.height } }
       function drawGraphs(start, end, m) {
-        const grouped = {}; activeCats().filter(c => c.type === 'expense').forEach(c => { const group = c.group || 'Other spending'; grouped[group] = (grouped[group] || 0) + expenseActual(c.name, start, end) }); const cats = Object.entries(grouped).map(([name, v]) => ({ name, v })).filter(c => c.v > 0).sort((a, b) => b.v - a.v); let { x, w, h } = canvasContext('donut'); if (cats.length) { let total = cats.reduce((a, b) => a + b.v, 0), a = -Math.PI / 2; const cx = w * .34, cy = h * .5, r = Math.min(82, h * .32); cats.forEach((c, i) => { let span = c.v / total * Math.PI * 2; x.beginPath(); x.arc(cx, cy, r, a, a + span); x.arc(cx, cy, r * .62, a + span, a, true); x.closePath(); x.fillStyle = palette[i % palette.length]; x.fill(); a += span }); x.textAlign = 'center'; x.fillStyle = '#263329'; x.font = '700 15px Manrope'; x.fillText(money(total), cx, cy + 4); x.font = '11px DM Sans'; x.fillStyle = '#788179'; x.fillText('spent', cx, cy + 20); cats.slice(0, 6).forEach((c, i) => { let yy = 32 + i * 29; x.fillStyle = palette[i % palette.length]; x.fillRect(w * .64, yy, 8, 8); x.fillStyle = '#526052'; x.font = '11px DM Sans'; x.textAlign = 'left'; x.fillText(c.name.slice(0, 16), w * .64 + 14, yy + 8); x.textAlign = 'right'; x.fillText(money(c.v), w - 3, yy + 8) }) } else { x.fillStyle = '#788179'; x.font = '13px DM Sans'; x.fillText('No expense activity for this month', 12, 30) }
+        const grouped = {}; activeCats().filter(c => c.type === 'expense').forEach(c => { const group = c.group || 'Other spending'; grouped[group] = (grouped[group] || 0) + expenseActual(c.name, start, end) }); const cats = Object.entries(grouped).map(([name, v]) => ({ name, v })).filter(c => c.v > 0).sort((a, b) => b.v - a.v); let { x, w, h } = canvasContext('donut'); if (cats.length) { let total = cats.reduce((a, b) => a + b.v, 0), a = -Math.PI / 2; const cx = w / 2, cy = h / 2, r = Math.min(w, h) / 2 - 4; cats.forEach((c, i) => { let span = c.v / total * Math.PI * 2; x.beginPath(); x.arc(cx, cy, r, a, a + span); x.arc(cx, cy, r * .62, a + span, a, true); x.closePath(); x.fillStyle = palette[i % palette.length]; x.fill(); a += span }); x.textAlign = 'center'; x.fillStyle = '#263329'; x.font = '700 15px Manrope'; const room = r * 1.24 - 14, textW = x.measureText(money(total)).width; if (textW > room) x.font = `700 ${15 * room / textW}px Manrope`; x.fillText(money(total), cx, cy + 4); x.font = '11px DM Sans'; x.fillStyle = '#788179'; x.fillText('spent', cx, cy + 20); $('#donutLegend').innerHTML = cats.slice(0, 6).map((c, i) => `<li><i style="background:${palette[i % palette.length]}"></i><span>${esc(c.name)}</span><b>${money(c.v)}</b></li>`).join('') } else { $('.donut-wrap').innerHTML = '<p class="subtle">No expense activity for this month.</p>' }
         ({ x, w, h } = canvasContext('monthly')); const months = [...new Set(state.transactions.map(t => t.date.slice(0, 7)))].sort().slice(-6); const totals = months.map(mm => ({ m: mm, inc: state.transactions.filter(t => t.date.startsWith(mm) && t.type === 'income').reduce((n, t) => n + t.amount, 0), out: state.transactions.filter(t => t.date.startsWith(mm) && t.type !== 'income').reduce((n, t) => n + t.amount, 0) })); const max = Math.max(1, ...totals.map(o => Math.max(o.inc, o.out))), base = h - 30, top = 10, scale = (base - top) / max; totals.forEach((o, i) => { let groupW = (w - 30) / Math.max(1, totals.length), cx = 18 + i * groupW + groupW / 2, bw = Math.min(18, groupW * .28); x.fillStyle = '#76a277'; x.fillRect(cx - bw - 2, base - o.inc * scale, bw, o.inc * scale); x.fillStyle = '#df9a73'; x.fillRect(cx + 2, base - o.out * scale, bw, o.out * scale); x.fillStyle = '#788179'; x.font = '10px DM Sans'; x.textAlign = 'center'; x.fillText(new Date(o.m + '-01T12:00:00').toLocaleDateString('en-ZA', { month: 'short' }), cx, h - 8) }); x.fillStyle = '#76a277'; x.fillRect(12, 2, 7, 7); x.fillStyle = '#667168'; x.font = '10px DM Sans'; x.textAlign = 'left'; x.fillText('Income', 23, 10); x.fillStyle = '#df9a73'; x.fillRect(72, 2, 7, 7); x.fillStyle = '#667168'; x.fillText('Outflows', 83, 10);
         ({ x, w, h } = canvasContext('daily')); const days = Number(end.slice(-2)), by = Array(days).fill(0); state.transactions.filter(t => t.type === 'expense' && inRange(t, start, end)).forEach(t => by[Number(t.date.slice(-2)) - 1] += t.amount); const maxD = Math.max(1, ...by), left = 32, right = 8, topD = 14, bot = h - 28, dx = (w - left - right) / Math.max(1, days - 1); x.strokeStyle = '#e8ece6'; x.lineWidth = 1; for (let i = 0; i < 4; i++) { let yy = topD + (bot - topD) * i / 3; x.beginPath(); x.moveTo(left, yy); x.lineTo(w - right, yy); x.stroke() } x.beginPath(); by.forEach((v, i) => { let xx = left + i * dx, yy = bot - v / maxD * (bot - topD); i ? x.lineTo(xx, yy) : x.moveTo(xx, yy) }); x.strokeStyle = '#517c57'; x.lineWidth = 2.5; x.stroke(); by.forEach((v, i) => { if (v) { let xx = left + i * dx, yy = bot - v / maxD * (bot - topD); x.beginPath(); x.arc(xx, yy, 3.1, 0, Math.PI * 2); x.fillStyle = '#517c57'; x.fill() } }); x.fillStyle = '#788179'; x.font = '10px DM Sans';[1, Math.ceil(days / 4), Math.ceil(days / 2), Math.ceil(days * 3 / 4), days].forEach(d => { x.textAlign = 'center'; x.fillText(String(d), left + (d - 1) * dx, h - 8) })
       }
