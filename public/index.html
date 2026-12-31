@@ -1949,10 +1949,12 @@
         flex-basis: auto
       }
 
-      /* Seven equal columns, so the tabs always span the full width of the phone */
+      /* One column per tab, sized to its label, with the spare width shared out so the tabs always span the phone */
       .sidebar {
         display: grid;
-        grid-template-columns: repeat(7, minmax(0, 1fr));
+        grid-auto-flow: column;
+        grid-auto-columns: auto;
+        justify-content: stretch;
         align-items: stretch;
         gap: 0;
         padding-left: 4px;
@@ -1979,6 +1981,208 @@
 
       .fy-indicator select {
         flex: 1 1 160px
+      }
+    }
+
+    @media(min-width:681px) and (max-width:900px) {
+      .sidebar {
+        gap: 4px;
+        padding: 8px
+      }
+
+      .navgroup {
+        gap: 2px
+      }
+
+      .nav {
+        min-width: 66px;
+        padding: 8px 5px
+      }
+    }
+
+    /* ---------- Guide and audit log ---------- */
+    .check-list,
+    .part-list,
+    .update-list {
+      list-style: none;
+      margin: 0;
+      padding: 0
+    }
+
+    .check-list li,
+    .update-list li {
+      display: grid;
+      grid-template-columns: 24px minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+      padding: 11px 0;
+      border-top: 1px solid var(--line)
+    }
+
+    .check-list li:first-child,
+    .update-list li:first-child {
+      border-top: 0
+    }
+
+    .check-list .mark {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1.5px solid #bdc9bd;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      color: #fff
+    }
+
+    .check-list .done .mark {
+      background: var(--green);
+      border-color: var(--green)
+    }
+
+    .update-list li {
+      grid-template-columns: minmax(0, 1fr) auto
+    }
+
+    .guide-section {
+      margin-top: 10px;
+      padding: 0
+    }
+
+    .guide-section>summary {
+      padding: 17px 19px;
+      cursor: pointer
+    }
+
+    .guide-section>summary h2 {
+      display: inline
+    }
+
+    .guide-section>summary p {
+      margin: 5px 0 0;
+      font-size: 13px
+    }
+
+    .guide-body {
+      padding: 0 19px 19px
+    }
+
+    .guide-body h3 {
+      margin-top: 18px
+    }
+
+    .guide-body ol,
+    .guide-body ul:not(.part-list) {
+      margin: 8px 0 0;
+      padding-left: 20px;
+      line-height: 1.65;
+      max-width: 75ch
+    }
+
+    .guide-body .notice {
+      margin: 18px 0
+    }
+
+    .part-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 10px 22px;
+      margin: 10px 0 18px
+    }
+
+    .part-list small {
+      display: block;
+      color: var(--muted);
+      margin-top: 2px;
+      line-height: 1.45
+    }
+
+    .audit-row {
+      display: grid;
+      grid-template-columns: 88px minmax(0, 1fr) auto;
+      gap: 6px 14px;
+      align-items: start;
+      padding: 14px 0;
+      border-top: 1px solid var(--line)
+    }
+
+    .audit-row:first-child {
+      border-top: 0
+    }
+
+    .audit-row .tag {
+      justify-self: start
+    }
+
+    .tag.updated {
+      background: #edf0f7;
+      color: #5b6d8c
+    }
+
+    .tag.deleted {
+      background: #f8ece8;
+      color: #a2553f
+    }
+
+    .audit-row b,
+    .audit-changes td {
+      overflow-wrap: anywhere
+    }
+
+    .audit-row time {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: right
+    }
+
+    .audit-row details {
+      margin-top: 7px
+    }
+
+    .audit-row details summary {
+      cursor: pointer;
+      color: var(--green);
+      font-weight: 600;
+      font-size: 12px
+    }
+
+    .audit-changes {
+      width: 100%;
+      margin-top: 8px;
+      border-collapse: collapse;
+      font-size: 12px
+    }
+
+    .audit-changes th,
+    .audit-changes td {
+      text-align: left;
+      vertical-align: top;
+      padding: 6px 10px 6px 0;
+      border-bottom: 1px solid var(--line)
+    }
+
+    .audit-changes th {
+      color: var(--muted);
+      font-weight: 600
+    }
+
+    .audit-more {
+      text-align: center;
+      padding-top: 14px
+    }
+
+    .audit-more:empty {
+      display: none
+    }
+
+    @media(max-width:680px) {
+      .audit-row {
+        grid-template-columns: auto minmax(0, 1fr)
+      }
+
+      .audit-row>div {
+        grid-column: 1/-1;
+        grid-row: 2
       }
     }
 
@@ -2137,6 +2341,8 @@
     </div>
   </div>
   <script src="transactions.seed.js"></script>
+  <script src="guide.js"></script>
+  <script src="changelog.js"></script>
   <div class="app">
     <aside class="sidebar" id="sidebar">
       <div class="brand"><span class="brandmark">S</span> spendwell</div>
@@ -2153,6 +2359,9 @@
         <button class="nav" data-page="savings"><span class="ico">◉</span><span class="nav-label">Savings &amp; <span
               class="nav-break">investments</span></span></button>
         <button class="nav" data-page="settings"><span class="ico">⚙&#xFE0E;</span>Settings</button>
+        <button class="nav" data-page="guide"><span class="ico">?</span>Guide</button>
+        <button class="nav" data-page="audit"><span class="ico">≣</span><span class="nav-label">Audit <span
+              class="nav-break">log</span></span></button>
       </div>
       <div class="sidebar-note"><b>Synced to your account</b>Your entries are saved to your account and available on any
         device you sign in on.</div>
@@ -2183,7 +2392,7 @@
       const categoriesSeed = [...new Set(seed.map(t => t.category))].sort().map(name => { const type = name === 'Salary' || name === 'Income' || name === 'Interest Received' ? 'income' : name === 'Savings Pmt' || name === 'Investment' ? 'savings' : 'expense'; return { name, type, group: defaultGroup(name, type), active: true } });
       const initial = { transactions: seed, categories: categoriesSeed, budgets: {}, obligations: [], bankAccounts: [{ id: 'bank-main', name: 'Main current account', type: 'Current', institution: '', openingBalance: null, openingDate: todayISO }], accounts: [{ id: 'savings-1', name: 'Imported savings pool', type: 'Savings', institution: '', opening: 0, openingDate: '2026-02-19', rate: 0 }], settings: { currency: 'ZAR', symbol: 'R', financialYearStart: '2000-01-01', financialYearEnd: '2000-12-31', openingBalance: null, openingDate: todayISO }, page: 'dashboard', reportDate: seed.length ? seed[seed.length - 1].date : todayISO, reportView: 'mtd', month: seed.length ? seed[seed.length - 1].date.slice(0, 7) : todayISO.slice(0, 7) };
       let state; try { saved = saved || {}; state = { ...initial, ...saved }; state.settings = { ...initial.settings, ...state.settings }; state.transactions = state.transactions || seed; state.categories = state.categories || categoriesSeed; state.categories.forEach(c => { c.group = c.group || defaultGroup(c.name, c.type) }); state.budgets = state.budgets || {}; state.obligations = state.obligations || []; state.accounts = state.accounts || initial.accounts; if (!Array.isArray(saved.bankAccounts)) state.bankAccounts = [{ id: 'bank-main', name: 'Main current account', type: 'Current', institution: '', openingBalance: state.settings.openingBalance ?? null, openingDate: state.settings.openingDate || todayISO }]; state.bankAccounts.forEach(a => { a.type = a.type || 'Current'; a.institution = a.institution || '' }); state.accounts.forEach(a => ensureSavingsBankAccount(a)); state.transactions.forEach(t => { if (!t.bankAccount) { const account = state.bankAccounts.find(a => a.name === t.account) || state.bankAccounts[0]; t.bankAccount = account?.id } }) } catch { state = initial }
-      const persist = () => cloudSave(state); const sym = () => state.settings.symbol || 'R';
+      const persist = reason => cloudSave(state, reason); const sym = () => state.settings.symbol || 'R';
       const money = n => `${sym()}${Math.abs(Number(n) || 0).toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
       const signedMoney = n => `${Number(n) < 0 ? '−' : ''}${money(n)}`;
       const fmtDate = d => d ? new Date(d + 'T12:00:00').toLocaleDateString('en-ZA', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
@@ -2217,7 +2426,7 @@
       function showToast(m) { const e = $('#toast'); e.textContent = m; e.classList.add('show'); setTimeout(() => e.classList.remove('show'), 2300) }
       function setPage(p) { state.page = p; persist(); document.querySelectorAll('.nav').forEach(b => b.classList.toggle('active', b.dataset.page === p)); $('#sidebar').classList.remove('open'); render() }
       document.querySelectorAll('.nav').forEach(b => b.onclick = () => setPage(b.dataset.page)); $('#menuBtn').onclick = () => $('#sidebar').classList.toggle('open');
-      const head = (title, desc, controls = '') => `<div class="page-head"><div><div class="eyebrow">${esc(state.page === 'dashboard' ? 'Your financial snapshot' : state.page === 'budget' ? 'Plan with purpose' : state.page === 'graphs' ? 'Patterns over time' : state.page === 'reports' ? 'Understand the full picture' : state.page === 'savings' ? 'Build your future' : state.page === 'transactions' ? 'Everything in and out' : 'Make it yours')}</div><h1>${title}</h1><p class="subtitle">${desc}</p></div><div class="head-controls">${controls}</div></div>`;
+      const head = (title, desc, controls = '') => `<div class="page-head"><div><div class="eyebrow">${esc(state.page === 'dashboard' ? 'Your financial snapshot' : state.page === 'budget' ? 'Plan with purpose' : state.page === 'graphs' ? 'Patterns over time' : state.page === 'reports' ? 'Understand the full picture' : state.page === 'savings' ? 'Build your future' : state.page === 'transactions' ? 'Everything in and out' : state.page === 'guide' ? 'Learn the ropes' : state.page === 'audit' ? 'A record of every change' : 'Make it yours')}</div><h1>${title}</h1><p class="subtitle">${desc}</p></div><div class="head-controls">${controls}</div></div>`;
       const selectMonths = (id = state.month) => `<input class="field" type="month" id="monthPick" value="${esc(id)}">`;
       const kpi = (label, value, foot, icon = '◦', tone = '') => `<div class="card kpi"><div class="kpi-top"><span class="kpi-label">${label}</span><span class="kpi-icon">${icon}</span></div><div class="kpi-value ${tone}">${value}</div><div class="kpi-foot">${foot}</div></div>`;
       const bar = (spent, budget) => { const pct = budget > 0 ? Math.min(100, spent / budget * 100) : 0; return `<div class="progress"><i class="${budget === 0 ? 'none' : spent > budget ? 'over' : ''}" style="width:${budget === 0 ? 8 : pct}%"></i></div>` };
@@ -2422,7 +2631,7 @@
         $('#labelGroupFilter').onchange = e => { labelGroup = e.target.value; filterLabels() }; filterLabels();
         document.querySelectorAll('[data-catdelete]').forEach(b => b.onclick = () => { let c = state.categories[+b.dataset.catdelete]; if (!confirm(`Remove “${c.name}”? Transactions using it will remain in the history.`)) return; state.categories = state.categories.filter(x => x !== c); persist(); render() });
         $('#backup').onclick = () => { let blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }), a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'spendwell-backup.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000) };
-        $('#restoreFile').onchange = e => { let file = e.target.files[0]; if (!file) return; const r = new FileReader(); r.onload = () => { try { let v = JSON.parse(r.result); if (!v.transactions || !v.categories) throw Error(); state = { ...state, ...v }; persist(); render(); showToast('Backup restored') } catch { showToast('That backup file could not be read') } }; r.readAsText(file) };
+        $('#restoreFile').onchange = e => { let file = e.target.files[0]; if (!file) return; const r = new FileReader(); r.onload = () => { try { let v = JSON.parse(r.result); if (!v.transactions || !v.categories) throw Error(); state = { ...state, ...v }; persist('restore'); render(); showToast('Backup restored') } catch { showToast('That backup file could not be read') } }; r.readAsText(file) };
       }
       function labelModal() {
         const NEW_GROUP = '__new__', groups = [...new Set([...state.categories.map(c => c.group), ...['expense', 'income', 'savings'].map(type => defaultGroup('', type))])].sort((a, b) => a.localeCompare(b));
@@ -2445,10 +2654,101 @@
           const row = document.querySelector(`[data-name="${index}"]`).closest('tr'); row.classList.add('row-added'); row.scrollIntoView({ block: 'center' }); showToast(`“${name}” added under ${grouping}`)
         };
       }
-      function render() { const p = state.page || 'dashboard'; $('#crumb').textContent = ({ dashboard: 'Overview', transactions: 'Transactions', budget: 'Budget', graphs: 'Graphs', reports: 'Reports', savings: 'Savings & investments', settings: 'Settings' })[p] || 'Overview'; $('#topCurrency').textContent = ({ ZAR: 'South African rand', USD: 'US dollar', EUR: 'Euro', GBP: 'Pound sterling', AUD: 'Australian dollar', CAD: 'Canadian dollar' }[state.settings.currency] || 'South African rand') + ' · ' + (state.settings.currency || 'ZAR'); const fiscalYears = availableFinancialYears(); if (!state.selectedFinancialYearStart || !fiscalYears.some(fy => fy.start === state.selectedFinancialYearStart)) state.selectedFinancialYearStart = financialYearRange(todayISO).start; $('#financialYearSelect').innerHTML = fiscalYears.map(fy => `<option value="${fy.start}" ${fy.start === state.selectedFinancialYearStart ? 'selected' : ''}>${fmtDate(fy.start)} – ${fmtDate(fy.end)}</option>`).join(''); $('#financialYearSelect').onchange = e => { state.selectedFinancialYearStart = e.target.value; const fy = financialYearFromStart(e.target.value); state.month = fy.start.slice(0, 7); state.reportDate = todayISO < fy.start ? fy.start : todayISO > fy.end ? fy.end : todayISO; persist(); render() }; ({ dashboard, transactions, budget, graphs, reports, savings, settings }[p] || dashboard)() }
+      const updates = window.SPENDWELL_UPDATES || [];
+      const updateRows = list => list.map(u => `<li><div><b>${esc(u.title)}</b><div class="subtle">By ${esc(u.by || 'Unknown')}</div></div><span class="subtle">${fmtDate(u.date)}</span></li>`).join('');
+
+      // The guide describes the screens as they are now: each one is drawn once and its headings are read back,
+      // so a card or a whole tab added later appears here without anyone editing the guide.
+      const pageScreens = { dashboard, transactions, budget, graphs, reports, savings, settings, guide, audit };
+      let screens = null, openGuide = '';
+      function readScreens() {
+        const { guide: _guide, audit: _audit, ...pages } = pageScreens, view = {};
+        const current = state.page, plain = el => (el?.textContent || '').trim();
+        // Descriptions can include the month being viewed, which means nothing outside that screen.
+        const describe = el => plain(el).split(' · ').filter(part => !/\b20\d\d\b/.test(part)).join(' · ');
+        for (const [page, draw] of Object.entries(pages)) {
+          try {
+            state.page = page; draw();
+            view[page] = { intro: plain($('#content .subtitle')), parts: [...document.querySelectorAll('#content .card-head')].map(h => ({ title: plain(h.querySelector('h2')), text: describe(h.querySelector('small')) })).filter(x => x.title) };
+          } catch (error) { console.warn(`Guide could not read the ${page} screen`, error) }
+        }
+        state.page = current; return view
+      }
+      function guide() {
+        screens = screens || readScreens();
+        const written = window.SPENDWELL_GUIDE || {}, tabs = [...document.querySelectorAll('.nav')].map(b => { const copy = b.cloneNode(true); copy.querySelector('.ico')?.remove(); return { page: b.dataset.page, name: copy.textContent.replace(/\s+/g, ' ').trim() } });
+        const steps = [
+          [state.bankAccounts.length > 0 && spendableAccounts().every(a => bankAccountBalance(a) !== null), 'Set an opening balance for each bank account', 'settings', 'Settings'],
+          [Object.values(state.budgets[todayISO.slice(0, 7)] || {}).some(v => Number(v) > 0), 'Set a budget for this month', 'budget', 'Budget'],
+          [state.obligations.length > 0, 'Add your upcoming bills as commitments', 'settings', 'Settings'],
+          [state.transactions.some(t => !String(t.id).startsWith('seed-')), 'Record your first transaction', 'transactions', 'Transactions']
+        ];
+        const section = ({ page, name }) => {
+          const g = written[page] || {}, live = screens[page] || { parts: [] }, intro = g.intro || live.intro || '';
+          return `<details class="card guide-section" data-guide="${esc(page)}" ${openGuide === page ? 'open' : ''}><summary><h2>${esc(name)}</h2><p>${esc(intro)}</p></summary><div class="guide-body">${(g.tasks || []).map(([title, list]) => `<h3>${esc(title)}</h3><ol>${list.map(step => `<li>${esc(step)}</li>`).join('')}</ol>`).join('')}${(g.tips || []).length ? `<div class="notice">${g.tips.map(esc).join('<br>')}</div>` : ''}${live.parts.length ? `<h3>On this screen</h3><ul class="part-list">${live.parts.map(p => `<li><b>${esc(p.title)}</b><small>${esc(p.text)}</small></li>`).join('')}</ul>` : ''}${page === 'guide' ? '' : `<button class="btn small light" style="margin-top:12px" data-goto="${esc(page)}">Open ${esc(name)}</button>`}</div></details>`
+        };
+        $('#content').innerHTML = head('How-to guide', 'Step-by-step help for every screen. It updates itself as the app changes.') +
+          `<div class="grid dashboard-grid"><div class="card"><div class="card-head"><div><h2>Getting started</h2><small>${steps.filter(s => s[0]).length} of ${steps.length} done</small></div></div><ul class="check-list">${steps.map(([done, label, page, name]) => `<li class="${done ? 'done' : ''}"><span class="mark" role="img" aria-label="${done ? 'Done' : 'To do'}">${done ? '✓' : ''}</span><span>${esc(label)}</span>${done ? '' : `<button class="btn small light" data-goto="${page}">Open ${name}</button>`}</li>`).join('')}</ul></div><div class="card"><div class="card-head"><div><h2>What’s new</h2><small>Latest updates to the app</small></div><button class="btn small secondary" id="allUpdates">View all</button></div><ul class="update-list">${updateRows(updates.slice(0, 4)) || '<li class="muted">No updates listed.</li>'}</ul></div></div>` + tabs.map(section).join('');
+        document.querySelectorAll('[data-goto]').forEach(b => b.onclick = () => { setPage(b.dataset.goto); window.scrollTo(0, 0) });
+        document.querySelectorAll('[data-guide]').forEach(d => d.ontoggle = () => { if (d.open) openGuide = d.dataset.guide; else if (openGuide === d.dataset.guide) openGuide = '' });
+        $('#allUpdates').onclick = () => { auditView = 'app'; setPage('audit'); window.scrollTo(0, 0) };
+      }
+
+      let auditView = 'data', auditRequest = 0; const auditFilter = { q: '', entity: '', action: '' };
+      const auditEntities = { transaction: 'Transactions', budget: 'Budgets', account: 'Accounts', label: 'Labels', commitment: 'Commitments', settings: 'Settings', workspace: 'Whole workspace' };
+      const auditActions = { created: 'Added', updated: 'Edited', deleted: 'Deleted', restored: 'Restored' };
+      const auditWho = e => e.actorName && e.actorEmail ? `${e.actorName} (${e.actorEmail})` : e.actorName || e.actorEmail || 'Unknown';
+      const auditWhen = e => new Date(e.createdAt).toLocaleString('en-ZA', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      async function fetchAudit(limit, before) {
+        const query = new URLSearchParams({ limit }); if (before) query.set('before', before); for (const [k, v] of Object.entries(auditFilter)) if (v) query.set(k, v);
+        const res = await fetch('/api/audit?' + query, { credentials: 'same-origin', cache: 'no-store' }); if (!res.ok) throw new Error(`HTTP ${res.status}`); return res.json()
+      }
+      function auditRow(e) {
+        const changes = Array.isArray(e.changes) ? e.changes : [], from = changes.some(c => c.from !== undefined), to = changes.some(c => c.to !== undefined), cell = v => esc(v || '—');
+        return `<div class="audit-row"><span class="tag ${esc(e.action)}">${esc(auditActions[e.action] || e.action)}</span><div><b>${esc(e.summary)}</b><div class="subtle">${esc(auditEntities[e.entity] || e.entity)} · By ${esc(auditWho(e))}</div>${changes.length ? `<details><summary>Details</summary><table class="audit-changes"><thead><tr><th>Item</th>${from ? '<th>Before</th>' : ''}${to ? '<th>After</th>' : ''}</tr></thead><tbody>${changes.map(c => `<tr><td>${esc(c.field)}</td>${from ? `<td>${cell(c.from)}</td>` : ''}${to ? `<td>${cell(c.to)}</td>` : ''}</tr>`).join('')}</tbody></table></details>` : ''}</div><time datetime="${esc(e.createdAt)}">${esc(auditWhen(e))}</time></div>`
+      }
+      async function loadAudit(before) {
+        const request = ++auditRequest, stale = () => request !== auditRequest || !$('#auditList');
+        try {
+          const { entries, more } = await fetchAudit(50, before); if (stale()) return;
+          const filtered = Object.values(auditFilter).some(Boolean), html = entries.map(auditRow).join('');
+          if (before) $('#auditList').insertAdjacentHTML('beforeend', html);
+          else $('#auditList').innerHTML = html || (filtered ? '<div class="empty">No changes match those filters.</div>' : '<div class="empty"><strong>No changes recorded yet</strong>Changes you make from now on appear here.</div>');
+          $('#auditMore').innerHTML = more ? '<button class="btn secondary">Show older changes</button>' : ''; if (more) $('#auditMore button').onclick = e => { e.target.disabled = true; loadAudit(entries[entries.length - 1].id) }
+        } catch {
+          if (stale()) return; if (!before) $('#auditList').innerHTML = '';
+          $('#auditMore').innerHTML = '<p>The audit log could not be loaded.</p><button class="btn secondary">Try again</button>'; $('#auditMore button').onclick = () => loadAudit(before)
+        }
+      }
+      async function exportAudit(button) {
+        button.disabled = true;
+        try {
+          const all = []; let page; do { page = await fetchAudit(500, all.length ? all[all.length - 1].id : 0); all.push(...page.entries) } while (page.more);
+          // A leading = + - or @ would run as a formula in a spreadsheet.
+          const cell = v => { const t = String(v ?? ''); return '"' + (/^[=+\-@\t\r]/.test(t) ? "'" + t : t).replace(/"/g, '""') + '"' };
+          const rows = all.flatMap(e => (e.changes?.length ? e.changes : [{}]).map(c => [e.createdAt, auditWho(e), auditActions[e.action] || e.action, auditEntities[e.entity] || e.entity, e.summary, c.field, c.from, c.to]));
+          downloadCsv([['When', 'By', 'Action', 'Area', 'Summary', 'Item', 'Before', 'After'], ...rows].map(r => r.map(cell).join(',')).join('\n'), 'audit-log.csv')
+        } catch { showToast('The audit log could not be exported') }
+        button.disabled = false
+      }
+      function audit() {
+        const options = (all, map, selected) => `<option value="">${all}</option>${Object.entries(map).map(([k, v]) => `<option value="${k}" ${k === selected ? 'selected' : ''}>${v}</option>`).join('')}`, isData = auditView === 'data';
+        $('#content').innerHTML = head('Audit log', isData ? 'Every change to your transactions, budgets, accounts and settings, with who made it and when.' : 'Every update to the app itself, with who made it and when.', `<div class="report-toggle" role="group" aria-label="Audit log view"><button type="button" class="${isData ? 'active' : ''}" data-audit-view="data" aria-pressed="${isData}">Your data</button><button type="button" class="${isData ? '' : 'active'}" data-audit-view="app" aria-pressed="${!isData}">App updates</button></div>`) + (isData
+          ? `<div class="toolbar" style="margin-bottom:12px"><input class="search" id="auditSearch" placeholder="Search changes" aria-label="Search changes" value="${esc(auditFilter.q)}"><select id="auditEntity" aria-label="Filter by what changed">${options('Everything', auditEntities, auditFilter.entity)}</select><select id="auditAction" aria-label="Filter by kind of change">${options('All changes', auditActions, auditFilter.action)}</select><button class="btn secondary" id="auditExport">Export CSV</button></div><div class="card"><div id="auditList" aria-live="polite"><div class="empty">Loading changes…</div></div><div id="auditMore" class="audit-more"></div></div>`
+          : `<div class="card"><ul class="update-list">${updateRows(updates) || '<li class="muted">No updates listed.</li>'}</ul></div>`);
+        document.querySelectorAll('[data-audit-view]').forEach(b => b.onclick = () => { auditView = b.dataset.auditView; audit() });
+        if (!isData) return;
+        let typing; $('#auditSearch').oninput = e => { auditFilter.q = e.target.value.trim(); clearTimeout(typing); typing = setTimeout(() => { if ($('#auditList')) loadAudit() }, 300) };
+        $('#auditEntity').onchange = e => { auditFilter.entity = e.target.value; loadAudit() }; $('#auditAction').onchange = e => { auditFilter.action = e.target.value; loadAudit() };
+        $('#auditExport').onclick = e => exportAudit(e.target); loadAudit()
+      }
+      // A change made just before opening the log is still being saved, so show it once it has been.
+      window.addEventListener('spendwell:logged', () => { if (state.page === 'audit' && $('#auditList')) loadAudit() });
+
+      function render() { const p = state.page || 'dashboard'; $('.fy-indicator').style.display = ['guide', 'audit'].includes(p) ? 'none' : ''; $('#crumb').textContent = ({ dashboard: 'Overview', transactions: 'Transactions', budget: 'Budget', graphs: 'Graphs', reports: 'Reports', savings: 'Savings & investments', settings: 'Settings', guide: 'Guide', audit: 'Audit log' })[p] || 'Overview'; $('#topCurrency').textContent = ({ ZAR: 'South African rand', USD: 'US dollar', EUR: 'Euro', GBP: 'Pound sterling', AUD: 'Australian dollar', CAD: 'Canadian dollar' }[state.settings.currency] || 'South African rand') + ' · ' + (state.settings.currency || 'ZAR'); const fiscalYears = availableFinancialYears(); if (!state.selectedFinancialYearStart || !fiscalYears.some(fy => fy.start === state.selectedFinancialYearStart)) state.selectedFinancialYearStart = financialYearRange(todayISO).start; $('#financialYearSelect').innerHTML = fiscalYears.map(fy => `<option value="${fy.start}" ${fy.start === state.selectedFinancialYearStart ? 'selected' : ''}>${fmtDate(fy.start)} – ${fmtDate(fy.end)}</option>`).join(''); $('#financialYearSelect').onchange = e => { state.selectedFinancialYearStart = e.target.value; const fy = financialYearFromStart(e.target.value); state.month = fy.start.slice(0, 7); state.reportDate = todayISO < fy.start ? fy.start : todayISO > fy.end ? fy.end : todayISO; persist(); render() }; (pageScreens[p] || dashboard)() }
       // Keep the day count current when the tab is left open past midnight.
       document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && localToday() !== todayISO) { todayISO = localToday(); if ((state.page || 'dashboard') === 'dashboard') render() } });
-      window.go = setPage; render();
+      window.go = setPage; document.querySelectorAll('.nav').forEach(b => b.classList.toggle('active', b.dataset.page === (state.page || 'dashboard'))); render();
       return { persist };
     };
   </script>
