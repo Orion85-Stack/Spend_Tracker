@@ -148,6 +148,8 @@ export function diffWorkspace(before: Row, after: Row): Entry[] {
     Date: text(t.date),
     Description: text(t.description),
     Amount: amount(t.amount, symbol.after),
+    "Original amount": t.foreign ? `${text(t.foreign.currency)} ${text(t.foreign.amount)}` : "",
+    "Reference exchange rate": t.foreign?.rate ? `${text(t.foreign.rate)} (${text(t.foreign.rateDate)})` : "",
     Type: TYPE_LABEL[t.type] ?? text(t.type),
     Category: side === "before" ? label(t.category) : text(t.category),
     "Bank account": bankName(bankId(t, side), "after"),
