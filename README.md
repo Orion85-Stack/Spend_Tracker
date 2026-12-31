@@ -13,6 +13,10 @@ Visit the deployed site and sign in (or create an account). Your transactions, c
 - `public/` — the app (`index.html`) and seed data.
 - `src/auth.js` — sign-in screens and cloud sync, bundled to `public/auth.js` at build time.
 - `netlify/functions/state.mts` — the `/api/state` endpoint that loads and saves the signed-in user's data.
+- `netlify/functions/audit.mts` — the read-only `/api/audit` endpoint behind the Audit log tab.
+- `src/audit-diff.ts` — compares each save with the stored data to write the audit log.
+- `public/guide.js` — instructions shown on the Guide tab.
+- `src/changelog.json` — app updates; `scripts/build-changelog.mjs` adds any commit without an entry at build time.
 - `db/schema.ts` — database schema; migrations live in `netlify/database/migrations/`.
 
 ## Included
@@ -26,6 +30,8 @@ Visit the deployed site and sign in (or create an account). Your transactions, c
 - Graphs for spending by category, month-to-month inflows/outflows, and daily spending.
 - Bank accounts include a bank or institution field and account type; the institution appears in account selectors, transaction history, and CSV exports.
 - Savings and investment account balances, contributions, and transfers from the current account. Accounts added in Savings & investments are linked into Settings → Bank accounts with the same bank, type, and starting balance.
+- A how-to guide with instructions for each tab. Its lists of what is on each screen are read from the live screens, and its updates come from the changelog and git history.
+- An audit log of every change to the signed-in user's data (what, when, by whom, before and after) and of updates to the app, with search, filters and CSV export.
 
 ## Workbook assumptions
 

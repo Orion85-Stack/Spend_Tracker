@@ -145,7 +145,7 @@ function showSetPassword(user, title) {
 
 // ---------- Cloud sync ----------
 
-const sync = { version: 0, timer: null, inFlight: false, dirty: false, state: null, conflict: false, retry: 1000 }
+const sync = { version: 0, timer: null, inFlight: false, dirty: false, state: null, conflict: false, retry: 1000, reason: null }
 
 function setStatus(text, error = false) {
   const el = $('#syncStatus')
@@ -162,8 +162,10 @@ function toast(text) {
   setTimeout(() => e.classList.remove('show'), 4000)
 }
 
-function cloudSave(state) {
+// `reason` tells the audit log about saves it cannot recognise from the data alone, such as a restored backup.
+function cloudSave(state, reason) {
   sync.state = state
+  if (reason) sync.reason = reason
   sync.dirty = true
   if (sync.conflict) return
   setStatus('Saving…')
@@ -175,12 +177,15 @@ async function flush() {
   if (sync.inFlight || !sync.dirty || sync.conflict) return
   sync.inFlight = true
   sync.dirty = false
+  const reason = sync.reason
+  sync.reason = null
+  let done = false
   try {
     const res = await fetch('/api/state', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'same-origin',
-      body: JSON.stringify({ data: sync.state, baseVersion: sync.version }),
+      body: JSON.stringify({ data: sync.state, baseVersion: sync.version, reason }),
     })
     if (res.status === 409) {
       sync.conflict = true
@@ -195,7 +200,9 @@ async function flush() {
     }
     if (!res.ok) throw new Error(`HTTP ${res.status}`)
     const saved = await res.json()
+    done = true
     sync.version = saved.version
+    if (saved.logged) window.dispatchEvent(new Event('spendwell:logged'))
     sync.retry = 1000
     if (sync.migrated) { try { localStorage.removeItem(LEGACY_KEY) } catch {} sync.migrated = false }
     if (!sync.dirty) setStatus('All changes saved')
@@ -206,6 +213,7 @@ async function flush() {
     clearTimeout(sync.timer)
     sync.timer = setTimeout(flush, sync.retry)
   } finally {
+    if (!done) sync.reason = sync.reason || reason
     sync.inFlight = false
   }
   if (sync.dirty && !sync.conflict) {
