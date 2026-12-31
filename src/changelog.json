@@ -1,4 +1,5 @@
 [
+  {"date": "2026-12-31", "title": "Add transactions in a foreign currency, with a converted amount you can change to match your bank statement", "by": "Netlify agent"},
   {"date": "2026-12-31", "title": "How-to guide and audit log", "by": "Netlify agent"},
   {"date": "2026-12-31", "title": "Tabs spread evenly across the bottom of phone screens", "by": "Netlify agent"},
   {"date": "2026-12-31", "title": "Grouping names and amounts no longer overlap in Graphs on narrow phones", "by": "Netlify agent"},

@@ -14,11 +14,12 @@ window.SPENDWELL_GUIDE = {
     intro: 'Record money coming in and going out, move money between accounts, and find anything you have entered.',
     tasks: [
       ['Add income or spending', ['Choose the date, type and bank account.', 'Enter a description, category and amount. Always enter the amount as a positive number.', 'Select Save transaction.']],
+      ['Add a transaction in a foreign currency', ['Under Add transaction, choose the Currency you paid or were paid in and enter the amount in that currency.', 'The amount in your own currency is filled in using the reference exchange rate for the transaction date.', 'If your bank statement shows a different amount, type over it. That is the amount used in your balances and reports.', 'If the statement arrives later, select Edit on the transaction and change the amount then.']],
       ['Move money between your accounts', ['Use Transfer between accounts.', 'Choose the account the money leaves and the account it goes to, then select Save transfer.', 'Both balances change. Your income and expenses do not.']],
       ['Correct or remove a transaction', ['Find it in the list and select Edit, or Delete to remove it. Delete takes effect immediately.', 'The Audit log keeps the previous details.']],
-      ['Find and export transactions', ['Search by description or note, or filter by category, bank account, type or month.', 'Select Export CSV to download every transaction in the selected financial year. Filters do not affect the export.']],
+      ['Find and export transactions', ['Search by description or note, or filter by category, bank account, type or month.', 'Select Export CSV to download every transaction in the selected financial year. Filters do not affect the export.', 'Foreign transactions also include their original currency and amount.']],
     ],
-    tips: ['The list only shows the financial year selected at the top of the screen. If something seems to be missing, check that first.'],
+    tips: ['Banks add their own margin to exchange rates, so a card purchase usually costs a little more than the converted amount.', 'The list only shows the financial year selected at the top of the screen. If something seems to be missing, check that first.'],
   },
   budget: {
     intro: 'Set a monthly amount for each category and compare it with what actually happened.',
